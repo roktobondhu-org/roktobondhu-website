@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -30,6 +31,8 @@ a {
   text-decoration: none;
   color: inherit;
 }
+
+/* HEADER */
 
 .header {
   width: 100%;
@@ -81,6 +84,10 @@ nav a:hover {
   border-radius: 9px;
   font-weight: 700;
   transition: .3s;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
 }
 
 .nav-btn:hover,
@@ -88,6 +95,8 @@ nav a:hover {
   background: var(--dark-red);
   transform: translateY(-3px);
 }
+
+/* HERO SECTION */
 
 .hero {
   min-height: 580px;
@@ -206,6 +215,8 @@ nav a:hover {
   animation: float 3s ease-in-out infinite;
 }
 
+/* SEARCH SECTION */
+
 .search-section,
 .about-section {
   padding: 85px 8%;
@@ -230,9 +241,9 @@ nav a:hover {
 }
 
 .search-box {
-  max-width: 720px;
+  max-width: 850px;
   margin: auto;
-  padding: 45px 25px;
+  padding: 45px 35px;
   border: 1px solid #f2dfe1;
   border-radius: 20px;
   background: #fffafa;
@@ -253,6 +264,69 @@ nav a:hover {
   color: var(--muted);
   margin-bottom: 25px;
 }
+
+/* DONOR SEARCH FORM */
+
+.donor-search-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+  text-align: left;
+  margin-top: 30px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.form-group select {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #ead5d8;
+  border-radius: 10px;
+  background: white;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.form-group select:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(217,35,50,.09);
+}
+
+.donor-search-form button {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: 5px;
+  padding: 14px;
+}
+
+.donor-search-form button:disabled {
+  background: #c9a5a8;
+  cursor: not-allowed;
+  transform: none;
+  opacity: .8;
+}
+
+.form-note {
+  margin-top: 22px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* BECOME A DONOR SECTION */
 
 .join-section {
   margin: 20px 8%;
@@ -282,11 +356,17 @@ nav a:hover {
   color: var(--red);
 }
 
+.join-section .primary-btn:hover {
+  background: #fff0f1;
+}
+
 .join-heart {
   font-size: 180px;
   color: rgba(255,255,255,.17);
   line-height: 1;
 }
+
+/* ABOUT SECTION */
 
 .values {
   display: grid;
@@ -320,6 +400,8 @@ nav a:hover {
   color: var(--muted);
 }
 
+/* FOOTER */
+
 footer {
   padding: 40px 8%;
   background: #211c20;
@@ -341,15 +423,29 @@ footer p {
   margin-top: 20px;
 }
 
+/* ANIMATIONS */
+
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(25px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
+
+/* TABLET RESPONSIVE */
 
 @media (max-width: 850px) {
   .header {
@@ -394,6 +490,8 @@ footer p {
   }
 }
 
+/* MOBILE RESPONSIVE */
+
 @media (max-width: 480px) {
   .hero-art {
     min-width: 0;
@@ -415,5 +513,32 @@ footer p {
 
   .nav-btn {
     padding: 9px 14px;
+  }
+
+  .search-section,
+  .about-section {
+    padding: 60px 5%;
+  }
+
+  .search-box {
+    padding: 30px 18px;
+  }
+
+  .donor-search-form {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .donor-search-form button {
+    grid-column: auto;
+  }
+
+  .join-section {
+    margin: 15px 5%;
+    padding: 45px 6%;
+  }
+
+  .join-heart {
+    font-size: 120px;
   }
 }
