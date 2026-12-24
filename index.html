@@ -388,7 +388,29 @@
 
       <button class="primary-btn full" id="authSubmit" type="submit">লগইন</button>
       <p id="authMessage" class="form-note" aria-live="polite"></p>
+      <button type="button" class="small-btn" id="forgotPasswordBtn">
+  পাসওয়ার্ড ভুলে গেছেন?
+</button>
     </form>
+    <form id="resetPasswordForm" class="hidden">
+  <div class="form-group">
+    <label for="newPassword">নতুন পাসওয়ার্ড</label>
+    <input
+      id="newPassword"
+      type="password"
+      required
+      minlength="6"
+      autocomplete="new-password"
+      placeholder="নতুন পাসওয়ার্ড দিন"
+    >
+  </div>
+
+  <button class="primary-btn full" type="submit">
+    পাসওয়ার্ড পরিবর্তন করুন
+  </button>
+
+  <p id="resetPasswordMessage" class="form-note" aria-live="polite"></p>
+</form>
   </div>
 </div>
 
@@ -468,6 +490,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function setAuthMode(mode) {
     authMode = mode;
+    $("authForm").classList.remove("hidden");
+$("resetPasswordForm").classList.add("hidden");
 
     $("loginTab").classList.toggle("active", mode === "login");
     $("signupTab").classList.toggle("active", mode === "signup");
@@ -481,12 +505,13 @@ document.addEventListener("DOMContentLoaded", () => {
       mode === "login" ? "অ্যাকাউন্টে প্রবেশ করুন" : "নতুন অ্যাকাউন্ট তৈরি করুন";
 
     $("authMessage").textContent = "";
-  }
-
+  $("forgotPasswordBtn").classList.toggle("hidden", mode !== "login");
+}
   $("openAuthBtn").addEventListener("click", openAuth);
   $("closeAuthBtn").addEventListener("click", closeAuth);
   $("loginTab").addEventListener("click", () => setAuthMode("login"));
   $("signupTab").addEventListener("click", () => setAuthMode("signup"));
+  setAuthMode("login");
 
   $("authModal").addEventListener("click", e => {
     if (e.target === $("authModal")) closeAuth();
@@ -733,7 +758,70 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+// FORGOT PASSWORD
+$("forgotPasswordBtn").addEventListener("click", async () => {
+  const email = $("authEmail").value.trim();
 
+  if (!email) {
+    $("authMessage").textContent = "প্রথমে আপনার ইমেইল ঠিকানা লিখুন।";
+    $("authEmail").focus();
+    return;
+  }
+
+  const btn = $("forgotPasswordBtn");
+  btn.disabled = true;
+  $("authMessage").textContent = "রিসেট লিংক পাঠানো হচ্ছে...";
+
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
+
+    if (error) throw error;
+
+    $("authMessage").textContent =
+      "আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। ইনবক্স দেখুন।";
+
+  } catch (error) {
+    $("authMessage").textContent = error.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// RESET PASSWORD FORM
+$("resetPasswordForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const password = $("newPassword").value;
+
+  if (password.length < 6) {
+    $("resetPasswordMessage").textContent =
+      "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+    return;
+  }
+
+  $("resetPasswordMessage").textContent = "পাসওয়ার্ড পরিবর্তন হচ্ছে...";
+
+  try {
+    const { error } = await db.auth.updateUser({
+      password: password
+    });
+
+    if (error) throw error;
+
+    $("resetPasswordMessage").textContent =
+      "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!";
+
+    $("resetPasswordForm").classList.add("hidden");
+    $("authForm").classList.remove("hidden");
+    $("authPassword").value = "";
+    $("resetPasswordForm").reset();
+
+  } catch (error) {
+    $("resetPasswordMessage").textContent = error.message;
+  }
+});
   // LOAD SESSION
 
   async function loadSession() {
@@ -1470,10 +1558,20 @@ $("adminPanel").classList.add("hidden");
   // AUTH STATE
 
   db.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_IN" && session?.user) {
-      loadSession().catch(console.error);
-    }
-  });
+
+  if (event === "PASSWORD_RECOVERY") {
+    $("authModal").classList.remove("hidden");
+    $("authForm").classList.add("hidden");
+    $("resetPasswordForm").classList.remove("hidden");
+    $("resetPasswordMessage").textContent =
+      "আপনার নতুন পাসওয়ার্ড লিখুন।";
+  }
+
+  if (event === "SIGNED_IN" && session?.user) {
+    loadSession().catch(console.error);
+  }
+
+});
 
 
   // INITIAL LOAD
