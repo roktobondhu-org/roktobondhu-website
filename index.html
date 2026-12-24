@@ -1,1678 +1,3 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="RoktoBondhu - বাংলাদেশের রক্তদাতা খুঁজে পাওয়ার সহজ প্ল্যাটফর্ম।">
-  <title>RoktoBondhu | রক্তের বন্ধনে, জীবনের সন্ধানে</title>
-
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-
-<body>
-
-<header class="header">
-  <a href="#home" class="logo">❤️ Rokto<span>Bondhu</span></a>
-
-  <nav>
-    <a href="#home">হোম</a>
-    <a href="#search">রক্তদাতা খুঁজুন</a>
-    <a href="#register">রক্তদাতা হোন</a>
-    <a href="#requests">রক্তের অনুরোধ</a>
-    <a href="#donationGuide">রক্তদানের নিয়ম</a>
-    <a href="#about">আমাদের সম্পর্কে</a>
-  </nav>
-
-  <div class="header-actions">
-    <span id="authStatus" class="auth-status">অতিথি</span>
-    <button class="nav-btn" id="openAuthBtn">লগইন / যোগ দিন</button>
-    <button class="nav-btn hidden" id="logoutBtn">লগআউট</button>
-  </div>
-</header>
-
-<main>
-
-<!-- HERO -->
-
-<section class="hero" id="home">
-  <div class="hero-content">
-    <span class="eyebrow">❤️ মানবতার বন্ধনে একসাথে</span>
-    <h1>আপনার এক ব্যাগ রক্ত,<br><span>বাঁচাতে পারে একটি প্রাণ।</span></h1>
-    <p>সঠিক সময়ে একজন রক্তদাতা খুঁজে পেতে RoktoBondhu আপনার পাশে। আসুন, রক্তদানের মাধ্যমে মানুষের পাশে দাঁড়াই।</p>
-
-    <div class="hero-buttons">
-      <a href="#search" class="primary-btn">রক্তদাতা খুঁজুন →</a>
-      <a href="#register" class="secondary-btn">রক্তদাতা হতে চাই</a>
-    </div>
-
-    <div class="hero-note">একটি ছোট উদ্যোগ, একটি বড় পরিবর্তনের আশায়।</div>
-  </div>
-
-  <div class="hero-art">
-    <div class="art-circle">
-      <div class="drop">♥</div>
-      <div class="art-message">Give Blood<br><strong>Save Lives</strong></div>
-    </div>
-    <div class="floating-card">❤️ রক্ত দিন, জীবন বাঁচান</div>
-  </div>
-</section>
-
-<!-- DONOR SEARCH -->
-
-<section class="search-section" id="search">
-  <div class="section-heading">
-    <span class="eyebrow">FIND A DONOR</span>
-    <h2>প্রয়োজনীয় রক্তদাতা খুঁজুন</h2>
-    <p>রক্তের গ্রুপ ও অবস্থান নির্বাচন করে সক্রিয় রক্তদাতা খুঁজুন।</p>
-  </div>
-
-  <div class="search-box">
-    <div class="search-icon">🩸</div>
-    <h3>রক্তদাতা অনুসন্ধান</h3>
-
-    <form class="donor-search-form" id="donorSearchForm">
-
-      <div class="form-group">
-        <label for="blood-group">রক্তের গ্রুপ</label>
-        <select id="blood-group" required>
-          <option value="">রক্তের গ্রুপ নির্বাচন করুন</option>
-          <option>A+</option><option>A-</option>
-          <option>B+</option><option>B-</option>
-          <option>AB+</option><option>AB-</option>
-          <option>O+</option><option>O-</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="division">বিভাগ</label>
-        <select id="division" required>
-          <option value="">বিভাগ নির্বাচন করুন</option>
-          <option value="Barishal">বরিশাল</option>
-          <option value="Chattogram">চট্টগ্রাম</option>
-          <option value="Dhaka">ঢাকা</option>
-          <option value="Khulna">খুলনা</option>
-          <option value="Mymensingh">ময়মনসিংহ</option>
-          <option value="Rajshahi">রাজশাহী</option>
-          <option value="Rangpur">রংপুর</option>
-          <option value="Sylhet">সিলেট</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="district">জেলা</label>
-        <select id="district" required disabled>
-          <option value="">আগে বিভাগ নির্বাচন করুন</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="upazila">উপজেলা</label>
-        <select id="upazila" required disabled>
-          <option value="">আগে জেলা নির্বাচন করুন</option>
-        </select>
-      </div>
-
-      <button type="submit" class="primary-btn">রক্তদাতা খুঁজুন →</button>
-    </form>
-
-    <p class="form-note" id="locationStatus" aria-live="polite">এলাকার তথ্য লোড হচ্ছে...</p>
-    <div id="donorResults" class="results-grid"></div>
-  </div>
-</section>
-
-<!-- JOIN -->
-
-<section class="join-section" id="register">
-  <div class="join-content">
-    <span class="eyebrow">BECOME A HERO</span>
-    <h2>আপনিও হতে পারেন<br>কারও জীবনের আশার আলো।</h2>
-    <p>রক্তদাতা হিসেবে যুক্ত হতে লগইন করে আপনার তথ্য জমা দিন।</p>
-    <button class="light-btn" id="registerPromptBtn">রক্তদাতা হিসেবে নিবন্ধন করুন</button>
-  </div>
-  <div class="join-heart">♥</div>
-</section>
-
-<!-- DONOR REGISTRATION -->
-
-<section class="profile-section" id="donorProfile">
-  <div class="section-heading">
-    <span class="eyebrow">DONOR REGISTRATION</span>
-    <h2>রক্তদাতার তথ্য জমা দিন</h2>
-    <p>আপনার ফোন নম্বর ব্যক্তিগত থাকবে; এটি এই পেজে প্রকাশ করা হবে না।</p>
-  </div>
-
-  <form id="donorForm" class="panel form-grid">
-
-    <div class="form-group">
-      <label for="fullName">আপনার নাম</label>
-      <input id="fullName" required maxlength="100" placeholder="পূর্ণ নাম">
-    </div>
-
-    <div class="form-group">
-      <label for="donorEmail">ইমেইল</label>
-      <input id="donorEmail" type="email" disabled placeholder="লগইন করলে দেখা যাবে">
-    </div>
-
-    <div class="form-group">
-      <label for="donorBlood">রক্তের গ্রুপ</label>
-      <select id="donorBlood" required>
-        <option value="">নির্বাচন করুন</option>
-        <option>A+</option><option>A-</option>
-        <option>B+</option><option>B-</option>
-        <option>AB+</option><option>AB-</option>
-        <option>O+</option><option>O-</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="donorDivision">বিভাগ</label>
-      <select id="donorDivision" required>
-        <option value="">বিভাগ নির্বাচন করুন</option>
-        <option value="Barishal">বরিশাল</option>
-        <option value="Chattogram">চট্টগ্রাম</option>
-        <option value="Dhaka">ঢাকা</option>
-        <option value="Khulna">খুলনা</option>
-        <option value="Mymensingh">ময়মনসিংহ</option>
-        <option value="Rajshahi">রাজশাহী</option>
-        <option value="Rangpur">রংপুর</option>
-        <option value="Sylhet">সিলেট</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="donorDistrict">জেলা</label>
-      <select id="donorDistrict" required disabled>
-        <option value="">আগে বিভাগ নির্বাচন করুন</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="donorUpazila">উপজেলা</label>
-      <select id="donorUpazila" required disabled>
-        <option value="">আগে জেলা নির্বাচন করুন</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="donorPhone">মোবাইল নম্বর (ব্যক্তিগত)</label>
-      <input id="donorPhone" type="tel" required placeholder="01XXXXXXXXX">
-    </div>
-
-    <div class="form-group">
-      <label for="lastDonation">সর্বশেষ রক্তদানের তারিখ</label>
-      <input id="lastDonation" type="date">
-    </div>
-
-    <label class="consent full">
-      <input type="checkbox" id="donorConsent" required>
-      আমি স্বেচ্ছায় রক্তদাতা হিসেবে তথ্য জমা দিতে সম্মত এবং বুঝেছি যে আমার নাম, রক্তের গ্রুপ ও এলাকা অন্যদের দেখানো হতে পারে।
-    </label>
-
-    <button class="primary-btn full" type="submit">তথ্য জমা দিন</button>
-    <p class="form-note full" id="donorFormStatus" aria-live="polite"></p>
-  </form>
-</section>
-
-<!-- BLOOD REQUESTS -->
-
-<section class="requests-section" id="requests">
-  <div class="section-heading">
-    <span class="eyebrow">BLOOD REQUESTS</span>
-    <h2>রক্তের জরুরি অনুরোধ</h2>
-    <p>রক্তের প্রয়োজন হলে অনুরোধ জমা দিন।</p>
-  </div>
-
-  <form id="requestForm" class="panel form-grid">
-
-    <div class="form-group">
-      <label for="patientName">রোগীর নাম</label>
-      <input id="patientName" required maxlength="100" placeholder="রোগীর নাম">
-    </div>
-
-    <div class="form-group">
-      <label for="requestBlood">রক্তের গ্রুপ</label>
-      <select id="requestBlood" required>
-        <option value="">নির্বাচন করুন</option>
-        <option>A+</option><option>A-</option>
-        <option>B+</option><option>B-</option>
-        <option>AB+</option><option>AB-</option>
-        <option>O+</option><option>O-</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="hospital">হাসপাতাল</label>
-      <input id="hospital" maxlength="200" placeholder="হাসপাতালের নাম">
-    </div>
-
-    <div class="form-group">
-      <label for="requestDivision">বিভাগ</label>
-      <select id="requestDivision" required>
-        <option value="">বিভাগ নির্বাচন করুন</option>
-        <option value="Barishal">বরিশাল</option>
-        <option value="Chattogram">চট্টগ্রাম</option>
-        <option value="Dhaka">ঢাকা</option>
-        <option value="Khulna">খুলনা</option>
-        <option value="Mymensingh">ময়মনসিংহ</option>
-        <option value="Rajshahi">রাজশাহী</option>
-        <option value="Rangpur">রংপুর</option>
-        <option value="Sylhet">সিলেট</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="requestDistrict">জেলা</label>
-      <select id="requestDistrict" required disabled>
-        <option value="">আগে বিভাগ নির্বাচন করুন</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="requestUpazila">উপজেলা</label>
-      <select id="requestUpazila" required disabled>
-        <option value="">আগে জেলা নির্বাচন করুন</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="units">ব্যাগের সংখ্যা</label>
-      <input id="units" type="number" min="1" max="10" value="1" required>
-    </div>
-
-    <div class="form-group">
-      <label for="neededAt">কখন প্রয়োজন</label>
-      <input id="neededAt" type="datetime-local" required>
-    </div>
-
-    <div class="form-group full">
-      <label for="requestDetails">অতিরিক্ত তথ্য</label>
-      <textarea id="requestDetails" rows="3" maxlength="1000"></textarea>
-    </div>
-
-    <button class="primary-btn full" type="submit">রক্তের অনুরোধ জমা দিন</button>
-    <p id="requestStatus" class="form-note full" aria-live="polite"></p>
-  </form>
-
-  <div id="requestList" class="results-grid"></div>
-</section>
-
-<!-- BLOOD DONATION GUIDE -->
-
-<section class="about-section" id="donationGuide">
-  <div class="section-heading">
-    <span class="eyebrow">BLOOD DONATION GUIDE</span>
-    <h2>রক্তদানের আগে ও পরে করণীয়</h2>
-    <p>নিরাপদে রক্তদান করতে কিছু গুরুত্বপূর্ণ নিয়ম জেনে নিন।</p>
-  </div>
-
-  <div class="values">
-
-    <div class="value-card">
-      <span>🗓️</span>
-      <h3>কতদিন পর আবার রক্ত দেবেন?</h3>
-      <p>
-        সম্পূর্ণ রক্ত (Whole Blood) দানের পর সাধারণভাবে অন্তত ৩ মাস বা ৯০ দিন অপেক্ষা করুন।
-        তবে দেশ, রক্তকেন্দ্র, হিমোগ্লোবিন ও ব্যক্তির স্বাস্থ্যের ভিত্তিতে বিরতি বেশি হতে পারে।
-        রক্তকেন্দ্রের চিকিৎসকের অনুমতি ছাড়া আবার রক্ত দেবেন না।
-      </p>
-    </div>
-
-    <div class="value-card">
-      <span>🥗</span>
-      <h3>রক্তদানের আগে কী খাবেন?</h3>
-      <p>
-        রক্তদানের আগে স্বাভাবিক ও পুষ্টিকর খাবার খান।
-        ভাত, রুটি, ডাল, ডিম, শাকসবজি ও ফল খেতে পারেন।
-        পর্যাপ্ত পানি পান করুন। খালি পেটে রক্ত দিতে যাবেন না।
-      </p>
-    </div>
-
-    <div class="value-card">
-      <span>🍎</span>
-      <h3>রক্তদানের পরে কী খাবেন?</h3>
-      <p>
-        পানি ও তরল পানীয় পান করুন।
-        আয়রনসমৃদ্ধ খাবার যেমন মাছ, মাংস, ডিম, ডাল, শাকসবজি ও বাদাম খেতে পারেন।
-        আয়রন শোষণে সহায়তার জন্য পেয়ারা, কমলা বা লেবুর মতো ভিটামিন C-সমৃদ্ধ ফল খান।
-      </p>
-    </div>
-
-    <div class="value-card">
-      <span>💧</span>
-      <h3>রক্ত দেওয়ার পর বিশ্রাম</h3>
-      <p>
-        রক্তদানের পর কিছুক্ষণ বিশ্রাম নিন এবং হালকা খাবার খান।
-        সেদিন ভারী ব্যায়াম, ভারী জিনিস তোলা ও অতিরিক্ত পরিশ্রম এড়িয়ে চলুন।
-        মাথা ঘুরলে বসে বা শুয়ে পড়ুন এবং রক্তকেন্দ্রের কর্মীদের জানান।
-      </p>
-    </div>
-
-    <div class="value-card">
-      <span>🩺</span>
-      <h3>কখন রক্ত দেওয়া উচিত নয়?</h3>
-      <p>
-        জ্বর, অসুস্থতা, রক্তস্বল্পতা বা অন্য কোনো স্বাস্থ্যসমস্যা থাকলে রক্ত দিতে যাবেন না।
-        গর্ভাবস্থা, কিছু ওষুধ বা সাম্প্রতিক চিকিৎসার ক্ষেত্রেও বিশেষ নিয়ম থাকতে পারে।
-        রক্তকেন্দ্রের চিকিৎসক আপনার যোগ্যতা যাচাই করবেন।
-      </p>
-    </div>
-
-    <div class="value-card">
-      <span>❤️</span>
-      <h3>নিজের যত্ন নিন</h3>
-      <p>
-        রক্তদানের পর পর্যাপ্ত পানি পান করুন, পুষ্টিকর খাবার খান এবং শরীরকে বিশ্রাম দিন।
-        চিকিৎসকের পরামর্শ ছাড়া আয়রন ট্যাবলেট বা সাপ্লিমেন্ট গ্রহণ করবেন না।
-      </p>
-    </div>
-
-  </div>
-
-  <p class="form-note" style="max-width:900px;margin:25px auto;text-align:center;">
-    গুরুত্বপূর্ণ: এই তথ্য সাধারণ সচেতনতামূলক নির্দেশনা, ব্যক্তিগত চিকিৎসা পরামর্শ নয়।
-    রক্তদানের যোগ্যতা ও পরবর্তী দানের সময় রক্তকেন্দ্রের চিকিৎসক নির্ধারণ করবেন।
-  </p>
-</section>
-
-<!-- CHAT -->
-
-<section class="chat-section" id="chat">
-  <div class="section-heading">
-    <span class="eyebrow">PRIVATE CHAT</span>
-    <h2>আপনার কথোপকথন</h2>
-    <p>লগইন করার পর রক্তদাতার প্রোফাইল থেকে চ্যাট শুরু করতে পারবেন।</p>
-  </div>
-
-  <div class="panel chat-panel">
-    <div id="chatList" class="chat-list">এখনো কোনো কথোপকথন নেই।</div>
-    <div id="chatWindow" class="chat-window">
-      <p class="muted">কথোপকথন খুলতে একজন রক্তদাতার “মেসেজ” বাটনে চাপ দিন।</p>
-    </div>
-  </div>
-</section>
-
-<!-- ABOUT -->
-
-<section class="about-section" id="about">
-  <div class="section-heading">
-    <span class="eyebrow">ABOUT ROKTOBONDHU</span>
-    <h2>রক্তের বন্ধনে, জীবনের সন্ধানে</h2>
-    <p>বাংলাদেশের মানুষের জন্য রক্তদাতা খুঁজে পাওয়া সহজ, নিরাপদ ও মানবিক করাই আমাদের লক্ষ্য।</p>
-  </div>
-
-  <div class="values">
-    <div class="value-card">
-      <span>❤️</span>
-      <h3>মানবতা</h3>
-      <p>মানুষের বিপদে মানুষের পাশে থাকা।</p>
-    </div>
-
-    <div class="value-card">
-      <span>🤝</span>
-      <h3>সহযোগিতা</h3>
-      <p>রক্তদাতা ও রক্তপ্রার্থীর মধ্যে সংযোগ তৈরি।</p>
-    </div>
-
-    <div class="value-card">
-      <span>🔒</span>
-      <h3>নিরাপত্তা</h3>
-      <p>ব্যবহারকারীর সম্মতি ও ব্যক্তিগত তথ্যের সুরক্ষা।</p>
-    </div>
-  </div>
-</section>
-
-<!-- ADMIN PANEL -->
-
-<section id="adminPanel" class="panel hidden" style="max-width:1100px;margin:40px auto;padding:24px;">
-  <div class="section-heading">
-    <span class="eyebrow">ADMIN ONLY</span>
-    <h2>অ্যাডমিন প্যানেল</h2>
-    <p>ব্যবহারকারীদের অভিযোগ পর্যালোচনা ও প্রয়োজনীয় ব্যবস্থা নিন।</p>
-  </div>
-
-  <div id="adminReportList">
-    <p>রিপোর্ট লোড হচ্ছে...</p>
-  </div>
-
-  <button type="button" class="small-btn" id="refreshReportsBtn">
-    রিপোর্ট রিফ্রেশ করুন
-  </button>
-</section>
-
-</main>
-
-<footer>
-  <a href="#home" class="logo">❤️ Rokto<span>Bondhu</span></a>
-  <p>রক্তের বন্ধনে, জীবনের সন্ধানে।</p>
-  <p class="copyright">© 2026 RoktoBondhu. All Rights Reserved.</p>
-</footer>
-
-<!-- AUTH MODAL -->
-
-<div class="modal hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-  <div class="modal-card">
-
-    <button class="modal-close" id="closeAuthBtn" aria-label="বন্ধ করুন">×</button>
-    <span class="eyebrow">WELCOME TO ROKTOBONDHU</span>
-    <h2 id="authTitle">অ্যাকাউন্টে প্রবেশ করুন</h2>
-
-    <div class="auth-tabs">
-      <button type="button" class="tab active" id="loginTab">লগইন</button>
-      <button type="button" class="tab" id="signupTab">নতুন অ্যাকাউন্ট</button>
-    </div>
-
-    <form id="authForm">
-      <div class="form-group hidden" id="authNameGroup">
-        <label for="authName">আপনার নাম</label>
-        <input id="authName" maxlength="100" placeholder="পূর্ণ নাম">
-      </div>
-
-      <div class="form-group">
-        <label for="authEmail">ইমেইল</label>
-        <input id="authEmail" type="email" required autocomplete="email">
-      </div>
-
-      <div class="form-group">
-        <label for="authPassword">পাসওয়ার্ড</label>
-        <input id="authPassword" type="password" required minlength="6" autocomplete="current-password">
-      </div>
-
-      <button class="primary-btn full" id="authSubmit" type="submit">লগইন</button>
-      <p id="authMessage" class="form-note" aria-live="polite"></p>
-      <button type="button" class="small-btn" id="forgotPasswordBtn">পাসওয়ার্ড ভুলে গেছেন?</button>
-    </form>
-
-    <form id="resetPasswordForm" class="hidden">
-      <div class="form-group">
-        <label for="newPassword">নতুন পাসওয়ার্ড</label>
-        <input id="newPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড দিন">
-      </div>
-
-      <button class="primary-btn full" type="submit">পাসওয়ার্ড পরিবর্তন করুন</button>
-      <p id="resetPasswordMessage" class="form-note" aria-live="polite"></p>
-    </form>
-
-  </div>
-</div>
-
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-
-  const SUPABASE_URL = "https://vfsiaewgfxzpyjuusvkm.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ou9rZZvbwNUs_lLC1WOvgA_2weLN-Md";
-
-  const { createClient } = window.supabase;
-  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const $ = id => document.getElementById(id);
-
-  let currentUser = null;
-  let isAdmin = false;
-  let currentProfile = null;
-  let activeConversation = null;
-  let activeChatUser = null;
-  let locationData = [];
-  let presenceChannel = null;
-  let messageChannel = null;
-  let presenceTimer = null;
-  let authMode = "login";
-
-  const bloodDivisions = {
-    Barishal: ["barishal", "barisal"],
-    Chattogram: ["chattogram", "chattagram"],
-    Dhaka: ["dhaka"],
-    Khulna: ["khulna"],
-    Mymensingh: ["mymensingh"],
-    Rajshahi: ["rajshahi"],
-    Rangpur: ["rangpur"],
-    Sylhet: ["sylhet"]
-  };
-
-  const urls = [
-    "https://iqbalhasandev.github.io/bangladesh-geo-json/bangladesh-geo.json",
-    "https://raw.githubusercontent.com/iqbalhasandev/bangladesh-geo-json/main/bangladesh-geo.json"
-  ];
-
-  // COMMON HELPERS
-
-  function toast(message) {
-    $("toast").textContent = message;
-    $("toast").classList.add("show");
-    setTimeout(() => $("toast").classList.remove("show"), 4000);
-  }
-
-  function safe(value) {
-    return String(value ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[c]));
-  }
-
-  function normalize(value) {
-    return String(value || "")
-      .trim()
-      .toLowerCase()
-      .replace(/[\s\-_.]/g, "");
-  }
-
-  function setStatus(message) {
-    $("authStatus").textContent = message;
-  }
-
-  function openAuth() {
-    $("authModal").classList.remove("hidden");
-  }
-
-  function closeAuth() {
-    $("authModal").classList.add("hidden");
-  }
-
-  function selectedText(id) {
-    const el = $(id);
-    return el.selectedOptions[0]?.textContent?.trim() || "";
-  }
-
-  function isRecentlySeen(value) {
-    return value && (Date.now() - new Date(value).getTime()) < 120000;
-  }
-
-  // AUTH MODAL
-
-  function setAuthMode(mode) {
-    authMode = mode;
-
-    $("authForm").classList.remove("hidden");
-    $("resetPasswordForm").classList.add("hidden");
-
-    $("loginTab").classList.toggle("active", mode === "login");
-    $("signupTab").classList.toggle("active", mode === "signup");
-
-    $("authNameGroup").classList.toggle("hidden", mode === "login");
-    $("authName").required = mode === "signup";
-
-    $("authSubmit").textContent =
-      mode === "login" ? "লগইন" : "অ্যাকাউন্ট তৈরি করুন";
-
-    $("authTitle").textContent =
-      mode === "login" ? "অ্যাকাউন্টে প্রবেশ করুন" : "নতুন অ্যাকাউন্ট তৈরি করুন";
-
-    $("authMessage").textContent = "";
-    $("forgotPasswordBtn").classList.toggle("hidden", mode !== "login");
-  }
-
-  $("openAuthBtn").addEventListener("click", openAuth);
-  $("closeAuthBtn").addEventListener("click", closeAuth);
-  $("loginTab").addEventListener("click", () => setAuthMode("login"));
-  $("signupTab").addEventListener("click", () => setAuthMode("signup"));
-
-  setAuthMode("login");
-
-  $("authModal").addEventListener("click", e => {
-    if (e.target === $("authModal")) closeAuth();
-  });
-
-  $("registerPromptBtn").addEventListener("click", () => {
-    if (currentUser) {
-      $("donorProfile").scrollIntoView({ behavior: "smooth" });
-    } else {
-      openAuth();
-    }
-  });
-
-  // LOCATION HELPERS
-
-  function resetSelect(el, message) {
-    el.innerHTML = "";
-
-    const option = document.createElement("option");
-    option.value = "";
-    option.textContent = message;
-
-    el.appendChild(option);
-    el.disabled = true;
-  }
-
-  function fillSelect(el, items, placeholder) {
-    resetSelect(el, placeholder);
-
-    items.forEach((item, index) => {
-      const option = document.createElement("option");
-      option.value = String(index);
-      option.textContent = item.bn_name || item.name;
-      el.appendChild(option);
-    });
-
-    el.disabled = false;
-  }
-
-  function findDivision(value) {
-    const aliases = bloodDivisions[value] || [normalize(value)];
-
-    return locationData.find(item =>
-      aliases.includes(normalize(item.name)) ||
-      aliases.includes(normalize(item.bn_name))
-    );
-  }
-
-  function findItemIndex(items, value) {
-    return items.findIndex(item =>
-      normalize(item.bn_name || item.name) === normalize(value) ||
-      normalize(item.name) === normalize(value)
-    );
-  }
-
-  function fillDistricts(divisionSelect, districtSelect, upazilaSelect) {
-    resetSelect(districtSelect, "জেলা নির্বাচন করুন");
-    resetSelect(upazilaSelect, "আগে জেলা নির্বাচন করুন");
-
-    const division = findDivision(divisionSelect.value);
-
-    if (!division || !Array.isArray(division.districts)) return;
-
-    fillSelect(districtSelect, division.districts, "জেলা নির্বাচন করুন");
-  }
-
-  function fillUpazilas(divisionSelect, districtSelect, upazilaSelect) {
-    resetSelect(upazilaSelect, "উপজেলা নির্বাচন করুন");
-
-    const division = findDivision(divisionSelect.value);
-    const district = division?.districts?.[Number(districtSelect.value)];
-
-    if (!district || !Array.isArray(district.upazilas)) return;
-
-    fillSelect(upazilaSelect, district.upazilas, "উপজেলা নির্বাচন করুন");
-  }
-
-  // DONOR SEARCH LOCATION
-
-  const divisionSelect = $("division");
-  const districtSelect = $("district");
-  const upazilaSelect = $("upazila");
-
-  divisionSelect.addEventListener("change", () => {
-    fillDistricts(divisionSelect, districtSelect, upazilaSelect);
-  });
-
-  districtSelect.addEventListener("change", () => {
-    fillUpazilas(divisionSelect, districtSelect, upazilaSelect);
-  });
-
-  // DONOR REGISTRATION LOCATION
-
-  const donorDivisionSelect = $("donorDivision");
-  const donorDistrictSelect = $("donorDistrict");
-  const donorUpazilaSelect = $("donorUpazila");
-
-  donorDivisionSelect.addEventListener("change", () => {
-    fillDistricts(donorDivisionSelect, donorDistrictSelect, donorUpazilaSelect);
-  });
-
-  donorDistrictSelect.addEventListener("change", () => {
-    fillUpazilas(donorDivisionSelect, donorDistrictSelect, donorUpazilaSelect);
-  });
-
-  // BLOOD REQUEST LOCATION
-
-  const requestDivisionSelect = $("requestDivision");
-  const requestDistrictSelect = $("requestDistrict");
-  const requestUpazilaSelect = $("requestUpazila");
-
-  requestDivisionSelect.addEventListener("change", () => {
-    fillDistricts(requestDivisionSelect, requestDistrictSelect, requestUpazilaSelect);
-  });
-
-  requestDistrictSelect.addEventListener("change", () => {
-    fillUpazilas(requestDivisionSelect, requestDistrictSelect, requestUpazilaSelect);
-  });
-
-  // LOAD BANGLADESH LOCATION DATA
-
-  async function loadLocations() {
-    $("locationStatus").textContent = "বাংলাদেশের এলাকার তথ্য লোড হচ্ছে...";
-
-    for (const url of urls) {
-      try {
-        const response = await fetch(url);
-        if (!response.ok) continue;
-
-        const data = await response.json();
-        const divisions = Array.isArray(data) ? data : data.divisions;
-
-        if (!Array.isArray(divisions) || divisions.length !== 8) continue;
-
-        locationData = divisions;
-
-        $("locationStatus").textContent =
-          "এলাকার তথ্য লোড হয়েছে। বিভাগ নির্বাচন করুন।";
-
-        if (currentProfile) {
-          await restoreDonorLocation(currentProfile);
-        }
-
-        return;
-
-      } catch (error) {
-        console.error("Location loading error:", error);
-      }
-    }
-
-    $("locationStatus").textContent =
-      "এলাকার তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার রিফ্রেশ করুন।";
-  }
-
-  // RESTORE DONOR LOCATION
-
-  async function restoreDonorLocation(profile) {
-    if (!profile || !locationData.length) return;
-
-    const divisionNames = {
-      "বরিশাল": "Barishal",
-      "চট্টগ্রাম": "Chattogram",
-      "ঢাকা": "Dhaka",
-      "খুলনা": "Khulna",
-      "ময়মনসিংহ": "Mymensingh",
-      "রাজশাহী": "Rajshahi",
-      "রংপুর": "Rangpur",
-      "সিলেট": "Sylhet"
-    };
-
-    const savedDivision = divisionNames[profile.division] || profile.division;
-
-    donorDivisionSelect.value = savedDivision;
-
-    fillDistricts(
-      donorDivisionSelect,
-      donorDistrictSelect,
-      donorUpazilaSelect
-    );
-
-    const division = findDivision(savedDivision);
-    if (!division) return;
-
-    const districtIndex = findItemIndex(
-      division.districts || [],
-      profile.district
-    );
-
-    if (districtIndex < 0) return;
-
-    donorDistrictSelect.value = String(districtIndex);
-
-    fillUpazilas(
-      donorDivisionSelect,
-      donorDistrictSelect,
-      donorUpazilaSelect
-    );
-
-    const district = division.districts[districtIndex];
-
-    const upazilaIndex = findItemIndex(
-      district.upazilas || [],
-      profile.upazila
-    );
-
-    if (upazilaIndex >= 0) {
-      donorUpazilaSelect.value = String(upazilaIndex);
-    }
-  }
-
-  // SIGN UP AND LOGIN
-
-  $("authForm").addEventListener("submit", async e => {
-    e.preventDefault();
-
-    const email = $("authEmail").value.trim();
-    const password = $("authPassword").value;
-
-    $("authSubmit").disabled = true;
-    $("authMessage").textContent = "অনুগ্রহ করে অপেক্ষা করুন...";
-
-    try {
-      let result;
-
-      if (authMode === "signup") {
-        result = await db.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              full_name: $("authName").value.trim()
-            },
-            emailRedirectTo: window.location.origin + window.location.pathname
-          }
-        });
-      } else {
-        result = await db.auth.signInWithPassword({
-          email,
-          password
-        });
-      }
-
-      if (result.error) throw result.error;
-
-      if (authMode === "signup" && !result.data.session) {
-        $("authMessage").textContent =
-          "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করতে বলা হলে ইনবক্স দেখুন।";
-      } else {
-        $("authMessage").textContent = "সফল হয়েছে!";
-        closeAuth();
-        await loadSession();
-      }
-
-    } catch (error) {
-      $("authMessage").textContent =
-        error.message || "সমস্যা হয়েছে। আবার চেষ্টা করুন।";
-    } finally {
-      $("authSubmit").disabled = false;
-    }
-  });
-
-  // FORGOT PASSWORD
-
-  $("forgotPasswordBtn").addEventListener("click", async () => {
-    const email = $("authEmail").value.trim();
-
-    if (!email) {
-      $("authMessage").textContent = "প্রথমে আপনার ইমেইল ঠিকানা লিখুন।";
-      $("authEmail").focus();
-      return;
-    }
-
-    const btn = $("forgotPasswordBtn");
-    btn.disabled = true;
-
-    $("authMessage").textContent = "রিসেট লিংক পাঠানো হচ্ছে...";
-
-    try {
-      const { error } = await db.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + window.location.pathname
-      });
-
-      if (error) throw error;
-
-      $("authMessage").textContent =
-        "আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। ইনবক্স দেখুন।";
-
-    } catch (error) {
-      $("authMessage").textContent = error.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  // RESET PASSWORD
-
-  $("resetPasswordForm").addEventListener("submit", async e => {
-    e.preventDefault();
-
-    const password = $("newPassword").value;
-
-    if (password.length < 6) {
-      $("resetPasswordMessage").textContent =
-        "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
-      return;
-    }
-
-    $("resetPasswordMessage").textContent = "পাসওয়ার্ড পরিবর্তন হচ্ছে...";
-
-    try {
-      const { error } = await db.auth.updateUser({ password });
-
-      if (error) throw error;
-
-      $("resetPasswordMessage").textContent =
-        "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!";
-
-      $("resetPasswordForm").classList.add("hidden");
-      $("authForm").classList.remove("hidden");
-      $("authPassword").value = "";
-      $("resetPasswordForm").reset();
-
-    } catch (error) {
-      $("resetPasswordMessage").textContent = error.message;
-    }
-  });
-
-  // LOAD SESSION
-
-  async function loadSession() {
-    const { data, error } = await db.auth.getSession();
-
-    if (error) console.error(error);
-
-    currentUser = data.session?.user || null;
-
-    if (!currentUser) {
-      isAdmin = false;
-      currentProfile = null;
-
-      $("adminPanel").classList.add("hidden");
-      $("openAuthBtn").classList.remove("hidden");
-      $("logoutBtn").classList.add("hidden");
-
-      setStatus("অতিথি");
-      return;
-    }
-
-    const { data: adminCheck, error: adminError } =
-      await db.rpc("is_roktobondhu_admin");
-
-    isAdmin = !adminError && adminCheck === true;
-
-    $("adminPanel").classList.toggle("hidden", !isAdmin);
-
-    if (isAdmin) {
-      await loadAdminReports();
-    }
-
-    $("openAuthBtn").classList.add("hidden");
-    $("logoutBtn").classList.remove("hidden");
-
-    setStatus(currentUser.email || "লগইন করা হয়েছে");
-    $("donorEmail").value = currentUser.email || "";
-
-    await loadOwnProfile();
-    await startPresence();
-    await loadConversations();
-  }
-
-  // LOAD OWN PROFILE
-
-  async function loadOwnProfile() {
-    const { data, error } = await db
-      .from("profiles")
-      .select("*")
-      .eq("id", currentUser.id)
-      .maybeSingle();
-
-    if (error) {
-      console.error(error);
-      return;
-    }
-
-    currentProfile = data;
-
-    if (data) {
-      $("fullName").value = data.full_name || "";
-      $("donorBlood").value = data.blood_group || "";
-
-      if (locationData.length) {
-        await restoreDonorLocation(data);
-      }
-    }
-
-    const { data: privateData, error: privateError } = await db
-      .from("donor_private")
-      .select("phone,last_donation_date")
-      .eq("user_id", currentUser.id)
-      .maybeSingle();
-
-    if (privateError) console.error(privateError);
-
-    if (privateData) {
-      $("donorPhone").value = privateData.phone || "";
-      $("lastDonation").value = privateData.last_donation_date || "";
-    }
-  }
-
-  // DONOR REGISTRATION
-
-  $("donorForm").addEventListener("submit", async e => {
-    e.preventDefault();
-
-    if (!currentUser) {
-      openAuth();
-      toast("তথ্য জমা দিতে আগে লগইন করুন।");
-      return;
-    }
-
-    const status = $("donorFormStatus");
-
-    if (!locationData.length) {
-      status.textContent =
-        "এলাকার তথ্য এখনো লোড হয়নি। একটু অপেক্ষা করে চেষ্টা করুন।";
-      return;
-    }
-
-    if (
-      !donorDivisionSelect.value ||
-      !donorDistrictSelect.value ||
-      !donorUpazilaSelect.value
-    ) {
-      status.textContent = "বিভাগ, জেলা ও উপজেলা নির্বাচন করুন।";
-      return;
-    }
-
-    status.textContent = "তথ্য জমা হচ্ছে...";
-
-    const profile = {
-      id: currentUser.id,
-      full_name: $("fullName").value.trim(),
-      blood_group: $("donorBlood").value,
-      division: selectedText("donorDivision"),
-      district: selectedText("donorDistrict"),
-      upazila: selectedText("donorUpazila"),
-      is_approved: true
-    };
-
-    try {
-      const p = await db
-        .from("profiles")
-        .upsert(profile, { onConflict: "id" })
-        .select()
-        .single();
-
-      if (p.error) throw p.error;
-
-      const privateResult = await db
-        .from("donor_private")
-        .upsert({
-          user_id: currentUser.id,
-          phone: $("donorPhone").value.trim(),
-          last_donation_date: $("lastDonation").value || null,
-          updated_at: new Date().toISOString()
-        }, { onConflict: "user_id" });
-
-      if (privateResult.error) throw privateResult.error;
-
-      currentProfile = p.data;
-
-      status.textContent =
-        "অভিনন্দন! আপনার রক্তদাতা প্রোফাইল সক্রিয় হয়েছে।";
-
-      toast("রক্তদাতার তথ্য জমা হয়েছে।");
-
-    } catch (error) {
-      status.textContent = error.message;
-    }
-  });
-
-  // SEARCH DONORS
-
-  $("donorSearchForm").addEventListener("submit", async e => {
-    e.preventDefault();
-
-    const blood = $("blood-group").value;
-    const division = selectedText("division");
-    const district = selectedText("district");
-    const upazila = selectedText("upazila");
-    const box = $("donorResults");
-
-    box.innerHTML = "<p>রক্তদাতা খোঁজা হচ্ছে...</p>";
-
-    try {
-      const { data, error } = await db
-        .from("profiles")
-        .select("id,full_name,blood_group,division,district,upazila,is_approved,show_online,last_seen")
-        .eq("is_approved", true)
-        .eq("blood_group", blood)
-        .eq("division", division)
-        .eq("district", district)
-        .eq("upazila", upazila)
-        .limit(50);
-
-      if (error) throw error;
-
-      if (!data?.length) {
-        box.innerHTML =
-          '<p class="empty-state">এই এলাকায় সক্রিয় রক্তদাতা পাওয়া যায়নি।</p>';
-        return;
-      }
-
-      box.innerHTML = data.map(d => `
-        <article class="result-card">
-          <div class="result-top">
-            <strong>${safe(d.full_name)}</strong>
-            <span class="blood-pill">${safe(d.blood_group)}</span>
-          </div>
-
-          <p>${safe(d.district)}, ${safe(d.upazila)}</p>
-
-          <p class="online-label">
-            ${d.show_online && isRecentlySeen(d.last_seen) ? "🟢 অনলাইন" : "⚪ অফলাইন"}
-          </p>
-
-          <button class="small-btn" data-chat-user="${safe(d.id)}">
-            মেসেজ করুন
-          </button>
-
-          <button class="small-btn" data-report-user="${safe(d.id)}">
-            🚩 রিপোর্ট করুন
-          </button>
-        </article>
-      `).join("");
-
-      box.querySelectorAll("[data-chat-user]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          startChat(btn.dataset.chatUser);
-        });
-      });
-
-      box.querySelectorAll("[data-report-user]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          reportUser(btn.dataset.reportUser, "donor");
-        });
-      });
-
-    } catch (error) {
-      box.innerHTML = `<p class="error-text">${safe(error.message)}</p>`;
-    }
-  });
-
-  // REPORT USER FUNCTION
-
-  async function reportUser(targetId, targetType = "user", conversationId = null) {
-    if (!currentUser) {
-      openAuth();
-      toast("রিপোর্ট করতে আগে লগইন করুন।");
-      return;
-    }
-
-    if (targetId === currentUser.id) {
-      toast("নিজেকে রিপোর্ট করা যাবে না।");
-      return;
-    }
-
-    const reason = prompt(
-      "অভিযোগের কারণ লিখুন:\n\nযেমন: হয়রানি, প্রতারণা, অশালীন আচরণ, ভুয়া পরিচয়"
-    );
-
-    if (!reason || !reason.trim()) return;
-
-    const details = prompt(
-      "অভিযোগের বিস্তারিত লিখুন। (ঐচ্ছিক)"
-    );
-
-    const finalDetails = [
-      details?.trim() || "",
-      conversationId ? "Conversation ID: " + conversationId : ""
-    ].filter(Boolean).join("\n\n");
-
-    try {
-      const { error } = await db
-        .from("user_reports")
-        .insert({
-          reporter_id: currentUser.id,
-          target_type: targetType,
-          target_id: targetId,
-          reason: reason.trim(),
-          details: finalDetails || null
-        });
-
-      if (error) throw error;
-
-      toast("আপনার অভিযোগ সফলভাবে জমা হয়েছে। ধন্যবাদ।");
-
-    } catch (error) {
-      toast("রিপোর্ট জমা হয়নি: " + error.message);
-    }
-  }
-
-  // ONLINE STATUS
-
-  async function updateLastSeen() {
-    if (!currentUser || !currentProfile?.show_online) return;
-
-    await db
-      .from("profiles")
-      .update({ last_seen: new Date().toISOString() })
-      .eq("id", currentUser.id);
-  }
-
-  async function startPresence() {
-    if (!currentUser) return;
-
-    if (presenceChannel) {
-      await db.removeChannel(presenceChannel);
-    }
-
-    presenceChannel = db.channel("roktobondhu-online", {
-      config: {
-        presence: { key: currentUser.id }
-      }
-    });
-
-    presenceChannel.subscribe(async status => {
-      if (status === "SUBSCRIBED") {
-        await presenceChannel.track({
-          user_id: currentUser.id,
-          full_name: currentProfile?.full_name || currentUser.email,
-          online_at: new Date().toISOString()
-        });
-      }
-    });
-
-    await updateLastSeen();
-
-    if (presenceTimer) clearInterval(presenceTimer);
-
-    presenceTimer = setInterval(updateLastSeen, 60000);
-  }
-
-  // LOGOUT
-
-  $("logoutBtn").addEventListener("click", async () => {
-    await updateLastSeen();
-    await db.auth.signOut();
-
-    currentUser = null;
-    currentProfile = null;
-    activeConversation = null;
-    activeChatUser = null;
-    isAdmin = false;
-
-    $("adminPanel").classList.add("hidden");
-    $("openAuthBtn").classList.remove("hidden");
-    $("logoutBtn").classList.add("hidden");
-
-    setStatus("অতিথি");
-    $("donorEmail").value = "";
-
-    $("chatList").textContent =
-      "লগইন করলে আপনার কথোপকথন এখানে দেখা যাবে।";
-
-    $("chatWindow").innerHTML =
-      '<p class="muted">কথোপকথন খুলতে লগইন করুন।</p>';
-
-    if (presenceChannel) {
-      await db.removeChannel(presenceChannel);
-      presenceChannel = null;
-    }
-
-    if (messageChannel) {
-      await db.removeChannel(messageChannel);
-      messageChannel = null;
-    }
-
-    if (presenceTimer) {
-      clearInterval(presenceTimer);
-      presenceTimer = null;
-    }
-
-    toast("লগআউট সফল হয়েছে।");
-  });
-
-  // BLOOD REQUEST FORM
-
-  $("requestForm").addEventListener("submit", async e => {
-    e.preventDefault();
-
-    if (!currentUser) {
-      openAuth();
-      $("requestStatus").textContent =
-        "অনুরোধ জমা দিতে আগে লগইন করুন।";
-      return;
-    }
-
-    const status = $("requestStatus");
-
-    const { data: { session } } = await db.auth.getSession();
-
-    if (!session) {
-      status.textContent =
-        "আপনার লগইন সেশন পাওয়া যাচ্ছে না। আবার লগইন করুন।";
-      return;
-    }
-
-    if (!locationData.length) {
-      status.textContent =
-        "এলাকার তথ্য লোড হয়নি। একটু অপেক্ষা করে আবার চেষ্টা করুন।";
-      return;
-    }
-
-    if (
-      !requestDivisionSelect.value ||
-      !requestDistrictSelect.value ||
-      !requestUpazilaSelect.value
-    ) {
-      status.textContent = "বিভাগ, জেলা ও উপজেলা নির্বাচন করুন।";
-      return;
-    }
-
-    status.textContent = "অনুরোধ জমা হচ্ছে...";
-
-    try {
-      const { error } = await db
-        .from("blood_requests")
-        .insert({
-          requester_id: currentUser.id,
-          patient_name: $("patientName").value.trim(),
-          blood_group: $("requestBlood").value,
-          hospital: $("hospital").value.trim() || "হাসপাতালের নাম জানা নেই",
-          division: selectedText("requestDivision"),
-          district: selectedText("requestDistrict"),
-          upazila: selectedText("requestUpazila"),
-          units: Number($("units").value),
-          needed_at: new Date($("neededAt").value).toISOString(),
-          details: $("requestDetails").value.trim(),
-          status: "open"
-        });
-
-      if (error) throw error;
-
-      status.textContent = "রক্তের অনুরোধ জমা হয়েছে।";
-
-      $("requestForm").reset();
-
-      resetSelect(requestDistrictSelect, "আগে বিভাগ নির্বাচন করুন");
-      resetSelect(requestUpazilaSelect, "আগে জেলা নির্বাচন করুন");
-
-      await loadRequests();
-
-    } catch (error) {
-      status.textContent = error.message;
-    }
-  });
-
-  // LOAD BLOOD REQUESTS
-
-  async function loadRequests() {
-    const box = $("requestList");
-
-    const { data, error } = await db
-      .from("blood_requests")
-      .select("id,patient_name,blood_group,hospital,division,district,upazila,units,needed_at,details")
-      .eq("status", "open")
-      .order("created_at", { ascending: false })
-      .limit(20);
-
-    if (error) {
-      box.innerHTML = `<p class="muted">${safe(error.message)}</p>`;
-      return;
-    }
-
-    box.innerHTML = (data || []).map(r => `
-      <article class="result-card">
-        <div class="result-top">
-          <strong>${safe(r.patient_name)}</strong>
-          <span class="blood-pill">${safe(r.blood_group)}</span>
-        </div>
-
-        <p><strong>হাসপাতাল:</strong> ${safe(r.hospital || "হাসপাতালের নাম জানা নেই")}</p>
-        <p><strong>বিভাগ:</strong> ${safe(r.division || "তথ্য নেই")}</p>
-        <p><strong>জেলা:</strong> ${safe(r.district)}</p>
-        <p><strong>উপজেলা:</strong> ${safe(r.upazila)}</p>
-        <p>প্রয়োজন: ${new Date(r.needed_at).toLocaleString("bn-BD")} · ${safe(r.units)} ব্যাগ</p>
-        <p>${safe(r.details || "")}</p>
-
-        <button type="button" class="small-btn" data-report-request="${safe(r.id)}">
-          🚩 রিপোর্ট করুন
-        </button>
-      </article>
-    `).join("") || '<p class="empty-state">এখনো কোনো রক্তের অনুরোধ নেই।</p>';
-
-    box.querySelectorAll("[data-report-request]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        reportUser(btn.dataset.reportRequest, "blood_request");
-      });
-    });
-  }
-
-  // CHAT LIST
-
-  async function loadConversations() {
-    if (!currentUser) return;
-
-    const { data, error } = await db
-      .from("conversations")
-      .select("id,user_one,user_two,created_at")
-      .or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      $("chatList").textContent = "Chat Error: " + error.message;
-      console.error("Conversation Error:", error);
-      return;
-    }
-
-    if (!data?.length) {
-      $("chatList").textContent = "এখনো কোনো কথোপকথন নেই।";
-      return;
-    }
-
-    const otherIds = [...new Set(data.map(c =>
-      c.user_one === currentUser.id ? c.user_two : c.user_one
-    ))];
-
-    const { data: people, error: peopleError } = await db
-      .from("profiles")
-      .select("id,full_name")
-      .in("id", otherIds);
-
-    if (peopleError) console.error(peopleError);
-
-    const names = Object.fromEntries(
-      (people || []).map(p => [p.id, p.full_name])
-    );
-
-    $("chatList").innerHTML = data.map(c => {
-      const other = c.user_one === currentUser.id ? c.user_two : c.user_one;
-
-      return `
-        <button class="conversation-btn"
-          data-conversation="${safe(c.id)}"
-          data-other="${safe(other)}">
-          ${safe(names[other] || "RoktoBondhu সদস্য")}
-        </button>
-      `;
-    }).join("");
-
-    $("chatList").querySelectorAll("[data-conversation]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        openConversation(
-          btn.dataset.conversation,
-          btn.dataset.other
-        );
-      });
-    });
-  }
-
-  // START CHAT
-
-  async function startChat(otherId) {
-    if (!currentUser) {
-      openAuth();
-      return;
-    }
-
-    if (otherId === currentUser.id) {
-      toast("নিজের সঙ্গে চ্যাট করা যাবে না।");
-      return;
-    }
-
-    const { data: existing, error: findError } = await db
-      .from("conversations")
-      .select("id,user_one,user_two")
-      .or(
-        `and(user_one.eq.${currentUser.id},user_two.eq.${otherId}),and(user_one.eq.${otherId},user_two.eq.${currentUser.id})`
-      )
-      .maybeSingle();
-
-    if (findError) {
-      toast(findError.message);
-      return;
-    }
-
-    let conversation = existing;
-
-    if (!conversation) {
-      const { data, error } = await db
-        .from("conversations")
-        .insert({
-          user_one: currentUser.id,
-          user_two: otherId
-        })
-        .select()
-        .single();
-
-      if (error) {
-        toast(error.message);
-        return;
-      }
-
-      conversation = data;
-    }
-
-    await loadConversations();
-
-    await openConversation(conversation.id, otherId);
-
-    $("chat").scrollIntoView({ behavior: "smooth" });
-  }
-
-  // OPEN CHAT
-
-  async function openConversation(conversationId, otherId) {
-    if (!currentUser) return;
-
-    activeConversation = conversationId;
-    activeChatUser = otherId;
-
-    const { data: person, error: personError } = await db
-      .from("profiles")
-      .select("full_name")
-      .eq("id", otherId)
-      .maybeSingle();
-
-    if (personError) console.error(personError);
-
-    $("chatWindow").innerHTML = `
-      <div class="chat-heading">
-        <strong>${safe(person?.full_name || "RoktoBondhu সদস্য")}</strong>
-        <span>ব্যক্তিগত কথোপকথন</span>
-
-        <button type="button"
-          class="small-btn"
-          id="reportChatUserBtn">
-          🚩 এই ব্যক্তিকে রিপোর্ট করুন
-        </button>
-      </div>
-
-      <div id="messages" class="messages"></div>
-
-      <form id="messageForm" class="message-form">
-        <input
-          id="messageInput"
-          maxlength="2000"
-          placeholder="আপনার মেসেজ লিখুন..."
-          required
-        >
-        <button class="primary-btn" type="submit">পাঠান</button>
-      </form>
-    `;
-
-    // CHAT REPORT BUTTON
-
-    $("reportChatUserBtn").addEventListener("click", () => {
-      reportUser(otherId, "user", conversationId);
-    });
-
-    await loadMessages();
-
-    if (messageChannel) {
-      await db.removeChannel(messageChannel);
-    }
-
-    messageChannel = db
-      .channel("messages-" + conversationId)
-      .on("postgres_changes", {
-        event: "INSERT",
-        schema: "public",
-        table: "messages",
-        filter: "conversation_id=eq." + conversationId
-      }, payload => {
-        if (activeConversation === conversationId) {
-          appendMessage(payload.new);
-        }
-      })
-      .subscribe();
-
-    $("messageForm").addEventListener("submit", async e => {
-      e.preventDefault();
-
-      const input = $("messageInput");
-      const message = input.value.trim();
-
-      if (!message) return;
-
-      const { error } = await db
-        .from("messages")
-        .insert({
-          conversation_id: conversationId,
-          sender_id: currentUser.id,
-          message
-        });
-
-      if (error) {
-        toast(error.message);
-        return;
-      }
-
-      input.value = "";
-    });
-  }
-
-  // LOAD MESSAGES
-
-  async function loadMessages() {
-    const { data, error } = await db
-      .from("messages")
-      .select("id,sender_id,message,created_at")
-      .eq("conversation_id", activeConversation)
-      .order("created_at", { ascending: true })
-      .limit(200);
-
-    const box = $("messages");
-
-    if (!box) return;
-
-    if (error) {
-      box.textContent = error.message;
-      return;
-    }
-
-    box.innerHTML = "";
-
-    (data || []).forEach(appendMessage);
-  }
-
-  // APPEND MESSAGE
-
-  function appendMessage(message) {
-    const box = $("messages");
-
-    if (!box) return;
-
-    const existing = box.querySelector(
-      `[data-message-id="${CSS.escape(message.id)}"]`
-    );
-
-    if (existing) return;
-
-    const item = document.createElement("div");
-
-    item.className = "message " +
-      (message.sender_id === currentUser?.id ? "mine" : "theirs");
-
-    item.dataset.messageId = message.id;
-
-    item.innerHTML = `
-      <span>${safe(message.message)}</span>
-      <small>${new Date(message.created_at).toLocaleString("bn-BD")}</small>
-    `;
-
-    box.appendChild(item);
-    box.scrollTop = box.scrollHeight;
-  }
 
   // ADMIN REPORTS
 
@@ -1680,7 +5,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isAdmin) return;
 
     const box = $("adminReportList");
-
     box.innerHTML = "<p>রিপোর্ট লোড হচ্ছে...</p>";
 
     const { data: reports, error } = await db
@@ -1699,12 +23,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const profileIds = [
-      ...new Set([
-        ...reports
-          .filter(r => r.target_type === "donor" || r.target_type === "user")
-          .map(r => r.target_id),
-        ...reports.map(r => r.reporter_id)
-      ])
+      ...new Set(
+        reports.flatMap(r => [
+          r.reporter_id,
+          ...(r.target_type === "user" || r.target_type === "donor"
+            ? [r.target_id]
+            : [])
+        ])
+      )
     ];
 
     const requestIds = [
@@ -1721,7 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (profileIds.length) {
       const result = await db
         .from("profiles")
-        .select("id,full_name,blood_group,district,upazila")
+        .select("id,full_name,blood_group,division,district,upazila")
         .in("id", profileIds);
 
       if (!result.error) people = result.data || [];
@@ -1730,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (requestIds.length) {
       const result = await db
         .from("blood_requests")
-        .select("id,patient_name,blood_group,hospital")
+        .select("id,patient_name,blood_group,hospital,division,district,upazila")
         .in("id", requestIds);
 
       if (!result.error) requests = result.data || [];
@@ -1749,18 +75,23 @@ document.addEventListener("DOMContentLoaded", () => {
       const reported = profiles[r.target_id];
       const reportedRequest = requestMap[r.target_id];
 
-      let targetName = "তথ্য পাওয়া যায়নি";
+      const targetName =
+        r.target_type === "blood_request"
+          ? reportedRequest?.patient_name || r.target_id
+          : reported?.full_name || r.target_id;
 
-      if (r.target_type === "blood_request") {
-        targetName = reportedRequest
-          ? reportedRequest.patient_name + " (" + reportedRequest.blood_group + ")"
-          : r.target_id;
-      } else {
-        targetName = reported?.full_name || r.target_id;
-      }
+      // Conversation ID details থেকে বের করা
+      const conversationMatch = (r.details || "").match(
+        /Conversation ID:\s*([0-9a-f-]{36})/i
+      );
+
+      const conversationId = conversationMatch
+        ? conversationMatch[1]
+        : "";
 
       return `
-        <article class="result-card">
+        <article class="result-card admin-report-card">
+
           <h3>🚩 অভিযোগ: ${safe(r.target_type)}</h3>
 
           <p>
@@ -1773,14 +104,33 @@ document.addEventListener("DOMContentLoaded", () => {
             ${safe(targetName)}
           </p>
 
-          <p>
-            <strong>কারণ:</strong>
-            ${safe(r.reason)}
-          </p>
+          ${
+            reported
+              ? `
+                <p><strong>রক্তের গ্রুপ:</strong> ${safe(reported.blood_group || "তথ্য নেই")}</p>
+                <p><strong>এলাকা:</strong>
+                  ${safe(reported.division || "")},
+                  ${safe(reported.district || "")},
+                  ${safe(reported.upazila || "")}
+                </p>
+              `
+              : ""
+          }
+
+          ${
+            reportedRequest
+              ? `
+                <p><strong>হাসপাতাল:</strong> ${safe(reportedRequest.hospital || "তথ্য নেই")}</p>
+                <p><strong>জেলা:</strong> ${safe(reportedRequest.district || "")}</p>
+              `
+              : ""
+          }
+
+          <p><strong>কারণ:</strong> ${safe(r.reason)}</p>
 
           <p>
-            <strong>বিস্তারিত:</strong>
-            ${safe(r.details || "বিস্তারিত দেওয়া হয়নি")}
+            <strong>বিস্তারিত:</strong><br>
+            ${safe(r.details || "বিস্তারিত দেওয়া হয়নি").replace(/\n/g, "<br>")}
           </p>
 
           <p>
@@ -1793,41 +143,109 @@ document.addEventListener("DOMContentLoaded", () => {
             ${safe(r.status)}
           </p>
 
-          <button class="small-btn"
-            data-report-status="${safe(r.id)}"
-            data-status="reviewing">
-            পর্যালোচনা
-          </button>
+          <hr>
 
-          <button class="small-btn"
-            data-report-status="${safe(r.id)}"
-            data-status="resolved">
-            সমাধান
-          </button>
+          <div class="admin-report-actions">
 
-          <button class="small-btn"
-            data-report-status="${safe(r.id)}"
-            data-status="rejected">
-            বাতিল
-          </button>
+            ${
+              r.target_type === "user" || r.target_type === "donor"
+                ? `
+                  <button class="small-btn"
+                    data-admin-chat="${safe(r.target_id)}">
+                    💬 অভিযুক্তকে মেসেজ
+                  </button>
 
-          ${
-            r.target_type === "donor" || r.target_type === "user"
-              ? `<button class="small-btn" data-disable-user="${safe(r.target_id)}">ডোনার নিষ্ক্রিয় করুন</button>`
-              : ""
-          }
+                  <button class="small-btn"
+                    data-admin-profile="${safe(r.target_id)}">
+                    👤 প্রোফাইল দেখুন
+                  </button>
+                `
+                : ""
+            }
+
+            ${
+              r.reporter_id
+                ? `
+                  <button class="small-btn"
+                    data-admin-chat="${safe(r.reporter_id)}">
+                    💬 অভিযোগকারীকে মেসেজ
+                  </button>
+                `
+                : ""
+            }
+
+            ${
+              conversationId
+                ? `
+                  <button class="small-btn"
+                    data-open-reported-chat="${safe(conversationId)}"
+                    data-reported-user="${safe(r.target_id)}">
+                    🗨️ আগের কথোপকথন খুলুন
+                  </button>
+
+                  <button class="small-btn"
+                    data-copy-id="${safe(conversationId)}">
+                    Conversation ID কপি
+                  </button>
+                `
+                : ""
+            }
+
+            <button class="small-btn"
+              data-copy-id="${safe(r.id)}">
+              Report ID কপি
+            </button>
+
+            <button class="small-btn"
+              data-report-status="${safe(r.id)}"
+              data-status="reviewing">
+              পর্যালোচনা
+            </button>
+
+            <button class="small-btn"
+              data-report-status="${safe(r.id)}"
+              data-status="resolved">
+              সমাধান
+            </button>
+
+            <button class="small-btn"
+              data-report-status="${safe(r.id)}"
+              data-status="rejected">
+              বাতিল
+            </button>
+
+            ${
+              r.target_type === "donor"
+                ? `
+                  <button class="small-btn"
+                    data-disable-user="${safe(r.target_id)}">
+                    🚫 ডোনার নিষ্ক্রিয় করুন
+                  </button>
+                `
+                : ""
+            }
+
+          </div>
+
         </article>
       `;
     }).join("");
   }
 
-  // ADMIN REPORT ACTIONS
+
+  // ADMIN REPORT BUTTON ACTIONS
 
   $("adminReportList").addEventListener("click", async e => {
     if (!isAdmin) return;
 
     const statusBtn = e.target.closest("[data-report-status]");
     const disableBtn = e.target.closest("[data-disable-user]");
+    const chatBtn = e.target.closest("[data-admin-chat]");
+    const profileBtn = e.target.closest("[data-admin-profile]");
+    const copyBtn = e.target.closest("[data-copy-id]");
+    const oldChatBtn = e.target.closest("[data-open-reported-chat]");
+
+    // রিপোর্টের অবস্থা পরিবর্তন
 
     if (statusBtn) {
       const { error } = await db
@@ -1843,7 +261,85 @@ document.addEventListener("DOMContentLoaded", () => {
         toast("রিপোর্টের অবস্থা আপডেট হয়েছে।");
         await loadAdminReports();
       }
+
+      return;
     }
+
+    // অভিযুক্ত বা অভিযোগকারীর সঙ্গে নতুন Admin Chat
+
+    if (chatBtn) {
+      const targetId = chatBtn.dataset.adminChat;
+
+      if (targetId === currentUser.id) {
+        toast("নিজের সঙ্গে চ্যাট করা যাবে না।");
+        return;
+      }
+
+      await startChat(targetId);
+      return;
+    }
+
+    // প্রোফাইল দেখা
+
+    if (profileBtn) {
+      const targetId = profileBtn.dataset.adminProfile;
+
+      const { data, error } = await db
+        .from("profiles")
+        .select("id,full_name,blood_group,division,district,upazila,is_approved")
+        .eq("id", targetId)
+        .maybeSingle();
+
+      if (error) {
+        toast("প্রোফাইল পাওয়া যায়নি: " + error.message);
+        return;
+      }
+
+      if (!data) {
+        toast("প্রোফাইল পাওয়া যায়নি।");
+        return;
+      }
+
+      alert(
+        "ব্যবহারকারীর প্রোফাইল\n\n" +
+        "নাম: " + (data.full_name || "তথ্য নেই") + "\n" +
+        "রক্তের গ্রুপ: " + (data.blood_group || "তথ্য নেই") + "\n" +
+        "বিভাগ: " + (data.division || "তথ্য নেই") + "\n" +
+        "জেলা: " + (data.district || "তথ্য নেই") + "\n" +
+        "উপজেলা: " + (data.upazila || "তথ্য নেই") + "\n" +
+        "ডোনার অনুমোদন: " + (data.is_approved ? "সক্রিয়" : "নিষ্ক্রিয়") + "\n" +
+        "User ID: " + data.id
+      );
+
+      return;
+    }
+
+    // ID কপি
+
+    if (copyBtn) {
+      try {
+        await navigator.clipboard.writeText(copyBtn.dataset.copyId);
+        toast("ID কপি হয়েছে।");
+      } catch {
+        toast("ID কপি করা যায়নি।");
+      }
+
+      return;
+    }
+
+    // আগের কথোপকথন খোলা
+
+    if (oldChatBtn) {
+      const conversationId = oldChatBtn.dataset.openReportedChat;
+      const targetId = oldChatBtn.dataset.reportedUser;
+
+      await openConversation(conversationId, targetId);
+      $("chat").scrollIntoView({ behavior: "smooth" });
+
+      return;
+    }
+
+    // শুধু ডোনার নিষ্ক্রিয় করা
 
     if (disableBtn) {
       if (!confirm("এই ডোনারের প্রোফাইল নিষ্ক্রিয় করতে চান?")) return;
@@ -1859,40 +355,14 @@ document.addEventListener("DOMContentLoaded", () => {
         toast("ডোনার প্রোফাইল নিষ্ক্রিয় করা হয়েছে।");
         await loadAdminReports();
       }
+
+      return;
     }
   });
+
+
+  // REFRESH REPORTS
 
   $("refreshReportsBtn").addEventListener("click", () => {
     if (isAdmin) loadAdminReports();
   });
-
-  // AUTH STATE
-
-  db.auth.onAuthStateChange((event, session) => {
-    if (event === "PASSWORD_RECOVERY") {
-      $("authModal").classList.remove("hidden");
-      $("authForm").classList.add("hidden");
-      $("resetPasswordForm").classList.remove("hidden");
-
-      $("resetPasswordMessage").textContent =
-        "আপনার নতুন পাসওয়ার্ড লিখুন।";
-    }
-
-    if (event === "SIGNED_IN" && session?.user) {
-      setTimeout(() => {
-        loadSession().catch(console.error);
-      }, 0);
-    }
-  });
-
-  // INITIAL LOAD
-
-  loadLocations();
-  loadRequests();
-  loadSession().catch(console.error);
-
-});
-</script>
-
-</body>
-</html>
