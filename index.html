@@ -28,18 +28,15 @@
 
 <main>
 
-  <!-- HERO SECTION -->
   <section class="hero" id="home">
     <div class="hero-content">
       <span class="eyebrow">❤️ মানবতার বন্ধনে একসাথে</span>
       <h1>আপনার এক ব্যাগ রক্ত,<br><span>বাঁচাতে পারে একটি প্রাণ।</span></h1>
       <p>সঠিক সময়ে একজন রক্তদাতা খুঁজে পেতে RoktoBondhu আপনার পাশে। আসুন, রক্তদানের মাধ্যমে মানুষের পাশে দাঁড়াই।</p>
-
       <div class="hero-buttons">
         <a href="#search" class="primary-btn">রক্তদাতা খুঁজুন →</a>
         <a href="#register" class="secondary-btn">রক্তদাতা হতে চাই</a>
       </div>
-
       <div class="hero-note">একটি ছোট উদ্যোগ, একটি বড় পরিবর্তনের আশায়।</div>
     </div>
 
@@ -52,8 +49,6 @@
     </div>
   </section>
 
-
-  <!-- DONOR SEARCH SECTION -->
   <section class="search-section" id="search">
     <div class="section-heading">
       <span class="eyebrow">FIND A DONOR</span>
@@ -70,7 +65,7 @@
 
         <div class="form-group">
           <label for="blood-group">রক্তের গ্রুপ</label>
-          <select id="blood-group" name="blood_group" required>
+          <select id="blood-group" required>
             <option value="">রক্তের গ্রুপ নির্বাচন করুন</option>
             <option value="A+">A+</option>
             <option value="A-">A−</option>
@@ -85,7 +80,7 @@
 
         <div class="form-group">
           <label for="division">বিভাগ</label>
-          <select id="division" name="division" required>
+          <select id="division" required>
             <option value="">বিভাগ নির্বাচন করুন</option>
             <option value="Barishal">বরিশাল</option>
             <option value="Chattogram">চট্টগ্রাম</option>
@@ -100,14 +95,14 @@
 
         <div class="form-group">
           <label for="district">জেলা</label>
-          <select id="district" name="district" required disabled>
+          <select id="district" required disabled>
             <option value="">আগে বিভাগ নির্বাচন করুন</option>
           </select>
         </div>
 
         <div class="form-group">
           <label for="upazila">উপজেলা</label>
-          <select id="upazila" name="upazila" required disabled>
+          <select id="upazila" required disabled>
             <option value="">আগে জেলা নির্বাচন করুন</option>
           </select>
         </div>
@@ -115,17 +110,14 @@
         <button type="submit" class="primary-btn">
           রক্তদাতা খুঁজুন →
         </button>
-
       </form>
 
       <p class="form-note" id="locationStatus" aria-live="polite">
-        বিভাগ নির্বাচন করলে জেলার তালিকা আসবে।
+        এলাকার তথ্য লোড হচ্ছে...
       </p>
     </div>
   </section>
 
-
-  <!-- BECOME A DONOR SECTION -->
   <section class="join-section" id="register">
     <div class="join-content">
       <span class="eyebrow">BECOME A HERO</span>
@@ -136,8 +128,6 @@
     <div class="join-heart">♥</div>
   </section>
 
-
-  <!-- ABOUT SECTION -->
   <section class="about-section" id="about">
     <div class="section-heading">
       <span class="eyebrow">ABOUT ROKTOBONDHU</span>
@@ -151,13 +141,11 @@
         <h3>মানবতা</h3>
         <p>মানুষের বিপদে মানুষের পাশে থাকা।</p>
       </div>
-
       <div class="value-card">
         <span>🤝</span>
         <h3>সহযোগিতা</h3>
         <p>রক্তদাতা ও রক্তপ্রার্থীর মধ্যে সংযোগ তৈরি।</p>
       </div>
-
       <div class="value-card">
         <span>🔒</span>
         <h3>নিরাপত্তা</h3>
@@ -168,13 +156,11 @@
 
 </main>
 
-
 <footer>
   <a href="#home" class="logo">❤️ Rokto<span>Bondhu</span></a>
   <p>রক্তের বন্ধনে, জীবনের সন্ধানে।</p>
   <p class="copyright">© 2026 RoktoBondhu. All Rights Reserved.</p>
 </footer>
-
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -182,190 +168,173 @@ document.addEventListener("DOMContentLoaded", function () {
   const divisionSelect = document.getElementById("division");
   const districtSelect = document.getElementById("district");
   const upazilaSelect = document.getElementById("upazila");
-  const statusMessage = document.getElementById("locationStatus");
-  const searchForm = document.getElementById("donorSearchForm");
-
-  const DATA_URL =
-    "https://iqbalhasandev.github.io/bangladesh-geo-json/bangladesh-geo.json";
+  const status = document.getElementById("locationStatus");
+  const form = document.getElementById("donorSearchForm");
 
   let locationData = [];
+  let currentDistricts = [];
 
-  // Dataset-এর বিভাগের নামের সঙ্গে আমাদের dropdown-এর নাম মিলানো
-  const divisionAliases = {
-    "Barishal": ["Barishal", "Barisal"],
-    "Chattogram": ["Chattogram", "Chattagram"],
-    "Dhaka": ["Dhaka"],
-    "Khulna": ["Khulna"],
-    "Mymensingh": ["Mymensingh"],
-    "Rajshahi": ["Rajshahi"],
-    "Rangpur": ["Rangpur"],
-    "Sylhet": ["Sylhet"]
-  };
+  const urls = [
+    "https://iqbalhasandev.github.io/bangladesh-geo-json/bangladesh-geo.json",
+    "https://raw.githubusercontent.com/iqbalhasandev/bangladesh-geo-json/main/bangladesh-geo.json"
+  ];
 
-  function resetSelect(select, message) {
-    select.innerHTML = "";
+  function normalize(value) {
+    return String(value || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  }
 
+  function resetSelect(element, message) {
+    element.innerHTML = "";
     const option = document.createElement("option");
     option.value = "";
     option.textContent = message;
-
-    select.appendChild(option);
-    select.disabled = true;
+    element.appendChild(option);
+    element.disabled = true;
   }
 
-  function addOptions(select, items, placeholder) {
-    select.innerHTML = "";
+  function fillSelect(element, items, placeholder) {
+    resetSelect(element, placeholder);
 
-    const firstOption = document.createElement("option");
-    firstOption.value = "";
-    firstOption.textContent = placeholder;
-    select.appendChild(firstOption);
-
-    items.forEach(function (item) {
+    items.forEach(function (item, index) {
       const option = document.createElement("option");
-
-      option.value = item.name;
+      option.value = String(index);
       option.textContent = item.bn_name || item.name;
-
-      select.appendChild(option);
+      element.appendChild(option);
     });
 
-    select.disabled = false;
+    element.disabled = false;
   }
 
-  // Bangladesh location dataset load
   async function loadLocations() {
-    try {
-      statusMessage.textContent = "অঞ্চলের তথ্য লোড হচ্ছে...";
+    status.textContent = "বাংলাদেশের এলাকার তথ্য লোড হচ্ছে...";
 
-      const response = await fetch(DATA_URL);
+    for (const url of urls) {
+      try {
+        const response = await fetch(url);
 
-      if (!response.ok) {
-        throw new Error("Location data could not be loaded.");
+        if (!response.ok) {
+          continue;
+        }
+
+        const data = await response.json();
+        const divisions = Array.isArray(data) ? data : data.divisions;
+
+        if (!Array.isArray(divisions) || divisions.length !== 8) {
+          continue;
+        }
+
+        locationData = divisions;
+
+        status.textContent =
+          "তথ্য লোড হয়েছে। এবার বিভাগ নির্বাচন করুন।";
+
+        return;
+
+      } catch (error) {
+        console.error("Location source error:", error);
       }
-
-      locationData = await response.json();
-
-      if (!Array.isArray(locationData) || locationData.length === 0) {
-        throw new Error("Location data is empty.");
-      }
-
-      statusMessage.textContent =
-        "বিভাগ নির্বাচন করলে জেলার তালিকা আসবে।";
-
-    } catch (error) {
-      console.error("Location loading error:", error);
-
-      statusMessage.textContent =
-        "দুঃখিত! এলাকার তথ্য লোড হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";
     }
+
+    status.textContent =
+      "এলাকার তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।";
   }
 
-  // Division selection
   divisionSelect.addEventListener("change", function () {
 
     resetSelect(districtSelect, "জেলা নির্বাচন করুন");
     resetSelect(upazilaSelect, "আগে জেলা নির্বাচন করুন");
 
-    const selectedDivision = this.value;
+    currentDistricts = [];
 
-    if (!selectedDivision) {
-      statusMessage.textContent = "বিভাগ নির্বাচন করুন।";
-      return;
-    }
+    const selected = this.value;
 
-    if (locationData.length === 0) {
-      statusMessage.textContent = "অঞ্চলের তথ্য এখনো লোড হয়নি।";
-      return;
-    }
+    if (!selected) return;
 
-    const aliases = divisionAliases[selectedDivision] || [selectedDivision];
+    const aliases = {
+      Barishal: ["barishal", "barisal"],
+      Chattogram: ["chattogram", "chattagram"],
+      Dhaka: ["dhaka"],
+      Khulna: ["khulna"],
+      Mymensingh: ["mymensingh"],
+      Rajshahi: ["rajshahi"],
+      Rangpur: ["rangpur"],
+      Sylhet: ["sylhet"]
+    };
+
+    const names = aliases[selected] || [normalize(selected)];
 
     const division = locationData.find(function (item) {
-      return aliases.includes(item.name);
+      return names.includes(normalize(item.name));
     });
 
     if (!division || !Array.isArray(division.districts)) {
-      statusMessage.textContent = "এই বিভাগের জেলা পাওয়া যায়নি।";
+      status.textContent = "এই বিভাগের জেলার তথ্য পাওয়া যায়নি।";
       return;
     }
 
-    addOptions(
+    currentDistricts = division.districts;
+
+    fillSelect(
       districtSelect,
-      division.districts,
+      currentDistricts,
       "জেলা নির্বাচন করুন"
     );
 
-    statusMessage.textContent =
-      "এবার আপনার জেলা নির্বাচন করুন।";
+    status.textContent =
+      currentDistricts.length + "টি জেলার তালিকা পাওয়া গেছে। জেলা নির্বাচন করুন।";
   });
 
-  // District selection
   districtSelect.addEventListener("change", function () {
 
     resetSelect(upazilaSelect, "উপজেলা নির্বাচন করুন");
 
-    const selectedDistrict = this.value;
-    const selectedDivision = divisionSelect.value;
+    if (this.value === "") return;
 
-    if (!selectedDistrict || !selectedDivision) {
-      return;
-    }
-
-    const aliases = divisionAliases[selectedDivision] || [selectedDivision];
-
-    const division = locationData.find(function (item) {
-      return aliases.includes(item.name);
-    });
-
-    if (!division) {
-      statusMessage.textContent = "বিভাগের তথ্য পাওয়া যায়নি।";
-      return;
-    }
-
-    const district = division.districts.find(function (item) {
-      return item.name === selectedDistrict;
-    });
+    const index = Number(this.value);
+    const district = currentDistricts[index];
 
     if (!district || !Array.isArray(district.upazilas)) {
-      statusMessage.textContent = "এই জেলার উপজেলা পাওয়া যায়নি।";
+      status.textContent = "এই জেলার উপজেলার তথ্য পাওয়া যায়নি।";
       return;
     }
 
-    addOptions(
+    fillSelect(
       upazilaSelect,
       district.upazilas,
       "উপজেলা নির্বাচন করুন"
     );
 
-    statusMessage.textContent =
-      "এবার আপনার উপজেলা নির্বাচন করুন।";
+    status.textContent =
+      district.upazilas.length + "টি উপজেলার তালিকা পাওয়া গেছে। উপজেলা নির্বাচন করুন।";
   });
 
-  // Search form
-  searchForm.addEventListener("submit", function (event) {
+  form.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const bloodGroup = document.getElementById("blood-group").value;
-    const division = divisionSelect.value;
-    const district = districtSelect.value;
-    const upazila = upazilaSelect.value;
+    const blood = document.getElementById("blood-group").value;
 
-    if (!bloodGroup || !division || !district || !upazila) {
-      statusMessage.textContent =
-        "অনুগ্রহ করে সবগুলো তথ্য নির্বাচন করুন।";
+    if (
+      !blood ||
+      !divisionSelect.value ||
+      !districtSelect.value ||
+      !upazilaSelect.value
+    ) {
+      status.textContent = "অনুগ্রহ করে সব তথ্য নির্বাচন করুন।";
       return;
     }
 
-    statusMessage.textContent =
-      "আপনার নির্বাচন সম্পন্ন হয়েছে। রক্তদাতা খোঁজার জন্য ডেটাবেজ সংযুক্ত করা এখনো বাকি।";
-
     alert(
-      "আপনার নির্বাচিত তথ্য:\n\n" +
-      "রক্তের গ্রুপ: " + bloodGroup + "\n" +
-      "বিভাগ: " + divisionSelect.options[divisionSelect.selectedIndex].text + "\n" +
-      "জেলা: " + districtSelect.options[districtSelect.selectedIndex].text + "\n" +
-      "উপজেলা: " + upazilaSelect.options[upazilaSelect.selectedIndex].text +
+      "আপনার নির্বাচন সম্পন্ন হয়েছে!\n\n" +
+      "রক্তের গ্রুপ: " +
+      document.getElementById("blood-group").selectedOptions[0].text +
+      "\nবিভাগ: " +
+      divisionSelect.selectedOptions[0].text +
+      "\nজেলা: " +
+      districtSelect.selectedOptions[0].text +
+      "\nউপজেলা: " +
+      upazilaSelect.selectedOptions[0].text +
       "\n\nরক্তদাতার ডেটাবেজ এখনো সংযুক্ত করা হয়নি।"
     );
   });
