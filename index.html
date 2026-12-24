@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -885,146 +886,299 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadConversations() {
     if (!currentUser) return;
+
     const {data,error} = await db.from("conversations")
       .select("id,user_one,user_two,created_at")
       .or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`)
       .order("created_at",{ascending:false});
+
     if (error) {
       $("chatList").textContent = "Chat Error: " + error.message;
       console.error("Conversation Error:",error);
       return;
     }
+
     if (!data?.length) {
       $("chatList").textContent = "এখনো কোনো কথোপকথন নেই।";
       return;
     }
-    const otherIds = [...new Set(data.map(c => c.user_one === currentUser.id ? c.user_two : c.user_one))];
+
+    const otherIds = [...new Set(data.map(c =>
+      c.user_one === currentUser.id ? c.user_two : c.user_one
+    ))];
+
     const {data:people,error:peopleError} = await db.from("profiles")
       .select("id,full_name").in("id",otherIds);
+
     if (peopleError) console.error(peopleError);
+
     const names = Object.fromEntries((people || []).map(p => [p.id,p.full_name]));
+
     $("chatList").innerHTML = data.map(c => {
       const other = c.user_one === currentUser.id ? c.user_two : c.user_one;
-      return `<button class="conversation-btn" data-conversation="${safe(c.id)}" data-other="${safe(other)}">${safe(names[other] || "RoktoBondhu সদস্য")}</button>`;
+      return `
+        <button class="conversation-btn"
+          data-conversation="${safe(c.id)}"
+          data-other="${safe(other)}">
+          ${safe(names[other] || "RoktoBondhu সদস্য")}
+        </button>`;
     }).join("");
+
     $("chatList").querySelectorAll("[data-conversation]").forEach(btn =>
-      btn.addEventListener("click",() => openConversation(btn.dataset.conversation,btn.dataset.other))
+      btn.addEventListener("click",() =>
+        openConversation(btn.dataset.conversation)
+      )
     );
   }
 
   // START NEW CHAT
+  // অ্যাডমিনও এই ফাংশন দিয়ে অভিযোগকারী বা অভিযুক্তের সঙ্গে নতুন চ্যাট শুরু করতে পারবেন।
 
   async function startChat(otherId) {
     if (!currentUser) {
       openAuth();
       return;
     }
-    if (otherId === currentUser.id) {
+
+    if (!otherId || otherId === currentUser.id) {
       toast("নিজের সঙ্গে চ্যাট করা যাবে না।");
       return;
     }
-    const {data:existing,error:findError} = await db.from("conversations")
-      .select("id,user_one,user_two")
-      .or(`and(user_one.eq.${currentUser.id},user_two.eq.${otherId}),and(user_one.eq.${otherId},user_two.eq.${currentUser.id})`)
-      .maybeSingle();
-    if (findError) {
-      toast("চ্যাট খুঁজে পাওয়া যায়নি: " + findError.message);
-      return;
-    }
-    let conversation = existing;
-    if (!conversation) {
-      const {data,error} = await db.from("conversations")
-        .insert({user_one:currentUser.id,user_two:otherId}).select().single();
-      if (error) {
-        toast("নতুন চ্যাট তৈরি হয়নি: " + error.message);
-        return;
+
+    try {
+      const {data:existing,error:findError} = await db.from("conversations")
+        .select("id,user_one,user_two")
+        .or(
+          `and(user_one.eq.${currentUser.id},user_two.eq.${otherId}),and(user_one.eq.${otherId},user_two.eq.${currentUser.id})`
+        )
+        .limit(1)
+        .maybeSingle();
+
+      if (findError) throw findError;
+
+      let conversation = existing;
+
+      if (!conversation) {
+        const {data,error} = await db.from("conversations")
+          .insert({
+            user_one:currentUser.id,
+            user_two:otherId
+          })
+          .select("id,user_one,user_two")
+          .single();
+
+        if (error) throw error;
+        conversation = data;
       }
-      conversation = data;
+
+      await loadConversations();
+      await openConversation(conversation.id);
+      $("chat").scrollIntoView({behavior:"smooth"});
+
+    } catch (error) {
+      console.error("Start chat error:",error);
+      toast("নতুন চ্যাট শুরু করা যায়নি: " + error.message);
     }
-    await loadConversations();
-    await openConversation(conversation.id,otherId);
-    $("chat").scrollIntoView({behavior:"smooth"});
   }
 
   // OPEN CHAT
+  // conversation ID থেকে প্রকৃত অংশগ্রহণকারীদের বের করা হয়।
+  // পুরোনো চ্যাটে অ্যাডমিন অংশগ্রহণকারী না হলেও SQL policy অনুযায়ী দেখতে ও উত্তর দিতে পারবেন।
 
-  async function openConversation(conversationId,otherId) {
-    if (!currentUser) return;
-    activeConversation = conversationId;
-    activeChatUser = otherId;
+  async function openConversation(conversationId) {
+    if (!currentUser || !conversationId) return;
 
-    const {data:person,error:personError} = await db.from("profiles")
-      .select("full_name").eq("id",otherId).maybeSingle();
-    if (personError) console.error(personError);
+    try {
+      const {data:conversation,error:conversationError} = await db.from("conversations")
+        .select("id,user_one,user_two")
+        .eq("id",conversationId)
+        .single();
 
-    $("chatWindow").innerHTML = `
-      <div class="chat-heading">
-        <strong>${safe(person?.full_name || "RoktoBondhu সদস্য")}</strong>
-        <span>ব্যক্তিগত কথোপকথন</span>
-        <button type="button" class="small-btn" id="reportChatUserBtn">🚩 এই ব্যক্তিকে রিপোর্ট করুন</button>
-      </div>
-      <div id="messages" class="messages"></div>
-      <form id="messageForm" class="message-form">
-        <input id="messageInput" maxlength="2000" placeholder="আপনার মেসেজ লিখুন..." required>
-        <button class="primary-btn" type="submit">পাঠান</button>
-      </form>
-    `;
+      if (conversationError) throw conversationError;
+      if (!conversation) throw new Error("কথোপকথন পাওয়া যায়নি।");
 
-    $("reportChatUserBtn").addEventListener("click",() => reportUser(otherId,"user",conversationId));
-    await loadMessages();
+      const participantIds = [conversation.user_one,conversation.user_two];
+      const isParticipant = participantIds.includes(currentUser.id);
 
-    if (messageChannel) await db.removeChannel(messageChannel);
-    messageChannel = db.channel("messages-" + conversationId)
-      .on("postgres_changes",{
-        event:"INSERT",schema:"public",table:"messages",
-        filter:"conversation_id=eq." + conversationId
-      },payload => {
-        if (activeConversation === conversationId) appendMessage(payload.new);
-      }).subscribe();
-
-    $("messageForm").addEventListener("submit",async e => {
-      e.preventDefault();
-      const input = $("messageInput");
-      const message = input.value.trim();
-      if (!message) return;
-      const {error} = await db.from("messages").insert({
-        conversation_id:conversationId,
-        sender_id:currentUser.id,
-        message
-      });
-      if (error) {
-        toast("মেসেজ পাঠানো যায়নি: " + error.message);
+      if (!isParticipant && !isAdmin) {
+        toast("এই কথোপকথন দেখার অনুমতি আপনার নেই।");
         return;
       }
-      input.value = "";
-    });
+
+      let otherId = null;
+      let heading = "";
+      let subheading = "ব্যক্তিগত কথোপকথন";
+
+      if (isParticipant) {
+        otherId = conversation.user_one === currentUser.id
+          ? conversation.user_two
+          : conversation.user_one;
+
+        const {data:person,error:personError} = await db.from("profiles")
+          .select("full_name")
+          .eq("id",otherId)
+          .maybeSingle();
+
+        if (personError) console.error(personError);
+        heading = person?.full_name || "RoktoBondhu সদস্য";
+
+      } else {
+        // অ্যাডমিন পুরোনো কথোপকথন পর্যবেক্ষণ করছেন
+        const {data:people,error:peopleError} = await db.from("profiles")
+          .select("id,full_name")
+          .in("id",participantIds);
+
+        if (peopleError) throw peopleError;
+
+        const names = Object.fromEntries(
+          (people || []).map(p => [p.id,p.full_name || "RoktoBondhu সদস্য"])
+        );
+
+        heading = "পুরোনো কথোপকথন";
+        subheading =
+          "অংশগ্রহণকারী: " +
+          (names[conversation.user_one] || "সদস্য") +
+          " ও " +
+          (names[conversation.user_two] || "সদস্য") +
+          " · অ্যাডমিন ভিউ";
+      }
+
+      activeConversation = conversationId;
+      activeChatUser = otherId;
+
+      $("chatWindow").innerHTML = `
+        <div class="chat-heading">
+          <strong>${safe(heading)}</strong>
+          <span>${safe(subheading)}</span>
+          ${isParticipant && otherId ? `
+            <button type="button" class="small-btn" id="reportChatUserBtn">
+              🚩 এই ব্যক্তিকে রিপোর্ট করুন
+            </button>
+          ` : ""}
+        </div>
+
+        <div id="messages" class="messages">
+          <p class="muted">মেসেজ লোড হচ্ছে...</p>
+        </div>
+
+        <form id="messageForm" class="message-form">
+          <input id="messageInput" maxlength="2000"
+            placeholder="আপনার মেসেজ লিখুন..." required>
+          <button class="primary-btn" type="submit">পাঠান</button>
+        </form>
+      `;
+
+      const reportButton = $("reportChatUserBtn");
+      if (reportButton) {
+        reportButton.addEventListener("click",() =>
+          reportUser(otherId,"user",conversationId)
+        );
+      }
+
+      await loadMessages(conversationId);
+
+      if (messageChannel) {
+        await db.removeChannel(messageChannel);
+        messageChannel = null;
+      }
+
+      messageChannel = db.channel("messages-" + conversationId)
+        .on("postgres_changes",{
+          event:"INSERT",
+          schema:"public",
+          table:"messages",
+          filter:"conversation_id=eq." + conversationId
+        },payload => {
+          if (activeConversation === conversationId) {
+            appendMessage(payload.new);
+          }
+        })
+        .subscribe();
+
+      $("messageForm").addEventListener("submit",async e => {
+        e.preventDefault();
+
+        const input = $("messageInput");
+        const sendButton = $("messageForm").querySelector("button");
+        const message = input.value.trim();
+
+        if (!message || !activeConversation) return;
+
+        sendButton.disabled = true;
+
+        try {
+          const {error} = await db.from("messages").insert({
+            conversation_id:conversationId,
+            sender_id:currentUser.id,
+            message:message
+          });
+
+          if (error) throw error;
+
+          input.value = "";
+          input.focus();
+
+        } catch (error) {
+          toast("মেসেজ পাঠানো যায়নি: " + error.message);
+        } finally {
+          sendButton.disabled = false;
+        }
+      });
+
+    } catch (error) {
+      console.error("Open conversation error:",error);
+      toast("চ্যাট খোলা যায়নি: " + error.message);
+    }
   }
 
-  async function loadMessages() {
+  async function loadMessages(conversationId = activeConversation) {
     const box = $("messages");
-    if (!box) return;
+    if (!box || !conversationId) return;
+
+    box.innerHTML = "<p class='muted'>মেসেজ লোড হচ্ছে...</p>";
+
     const {data,error} = await db.from("messages")
       .select("id,sender_id,message,created_at")
-      .eq("conversation_id",activeConversation)
-      .order("created_at",{ascending:true}).limit(200);
+      .eq("conversation_id",conversationId)
+      .order("created_at",{ascending:true})
+      .limit(200);
+
     if (error) {
       box.textContent = "মেসেজ লোড হয়নি: " + error.message;
       return;
     }
+
     box.innerHTML = "";
     (data || []).forEach(appendMessage);
   }
 
   function appendMessage(message) {
     const box = $("messages");
-    if (!box) return;
-    const existing = box.querySelector(`[data-message-id="${CSS.escape(message.id)}"]`);
+    if (!box || !message) return;
+
+    const existing = box.querySelector(
+      `[data-message-id="${CSS.escape(String(message.id))}"]`
+    );
+
     if (existing) return;
+
     const item = document.createElement("div");
-    item.className = "message " + (message.sender_id === currentUser?.id ? "mine" : "theirs");
+    item.className =
+      "message " +
+      (message.sender_id === currentUser?.id ? "mine" : "theirs");
+
     item.dataset.messageId = message.id;
-    item.innerHTML = `<span>${safe(message.message)}</span><small>${new Date(message.created_at).toLocaleString("bn-BD")}</small>`;
+
+    const messageText = document.createElement("span");
+    messageText.textContent = message.message || "";
+
+    const messageTime = document.createElement("small");
+    messageTime.textContent = new Date(message.created_at).toLocaleString("bn-BD");
+
+    item.appendChild(messageText);
+    item.appendChild(messageTime);
     box.appendChild(item);
+
     box.scrollTop = box.scrollHeight;
   }
 
@@ -1032,15 +1186,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadAdminReports() {
     if (!isAdmin) return;
+
     const box = $("adminReportList");
     box.innerHTML = "<p>রিপোর্ট লোড হচ্ছে...</p>";
 
     const {data:reports,error} = await db.from("user_reports")
-      .select("*").order("created_at",{ascending:false});
+      .select("*")
+      .order("created_at",{ascending:false});
+
     if (error) {
       box.textContent = "রিপোর্ট লোড হয়নি: " + error.message;
       return;
     }
+
     if (!reports?.length) {
       box.innerHTML = "<p>এখনো কোনো অভিযোগ জমা হয়নি।</p>";
       return;
@@ -1050,7 +1208,10 @@ document.addEventListener("DOMContentLoaded", () => {
       ...reports.filter(r => ["donor","user"].includes(r.target_type)).map(r => r.target_id),
       ...reports.map(r => r.reporter_id)
     ])];
-    const requestIds = [...new Set(reports.filter(r => r.target_type === "blood_request").map(r => r.target_id))];
+
+    const requestIds = [...new Set(
+      reports.filter(r => r.target_type === "blood_request").map(r => r.target_id)
+    )];
 
     let people = [];
     let requests = [];
@@ -1059,13 +1220,18 @@ document.addEventListener("DOMContentLoaded", () => {
       const result = await db.from("profiles")
         .select("id,full_name,blood_group,division,district,upazila,is_approved")
         .in("id",profileIds);
+
       if (!result.error) people = result.data || [];
+      else console.error("Admin profiles error:",result.error);
     }
+
     if (requestIds.length) {
       const result = await db.from("blood_requests")
         .select("id,patient_name,blood_group,hospital,division,district,upazila")
         .in("id",requestIds);
+
       if (!result.error) requests = result.data || [];
+      else console.error("Admin requests error:",result.error);
     }
 
     const profiles = Object.fromEntries(people.map(p => [p.id,p]));
@@ -1075,59 +1241,113 @@ document.addEventListener("DOMContentLoaded", () => {
       const reporter = profiles[r.reporter_id];
       const reported = profiles[r.target_id];
       const reportedRequest = requestMap[r.target_id];
+
       const targetName = r.target_type === "blood_request"
         ? (reportedRequest?.patient_name || r.target_id)
         : (reported?.full_name || r.target_id);
 
-      const match = (r.details || "").match(/Conversation ID:\s*([0-9a-f-]{36})/i);
+      const match = (r.details || "").match(
+        /Conversation ID:\s*([0-9a-f-]{36})/i
+      );
+
       const conversationId = match ? match[1] : "";
 
       return `
         <article class="result-card admin-report-card">
           <h3>🚩 অভিযোগ: ${safe(r.target_type)}</h3>
-          <p><strong>রিপোর্ট ID:</strong> ${safe(r.id)}</p>
-          <button type="button" class="small-btn" data-copy-id="${safe(r.id)}">রিপোর্ট ID কপি</button>
 
-          <p><strong>অভিযোগকারী:</strong> ${safe(reporter?.full_name || r.reporter_id)}</p>
+          <p><strong>রিপোর্ট ID:</strong> ${safe(r.id)}</p>
+          <button type="button" class="small-btn"
+            data-copy-id="${safe(r.id)}">রিপোর্ট ID কপি</button>
+
+          <p><strong>অভিযোগকারী:</strong>
+            ${safe(reporter?.full_name || r.reporter_id)}</p>
           <p><strong>অভিযোগকারীর ID:</strong> ${safe(r.reporter_id)}</p>
+
           <p><strong>অভিযুক্ত/টার্গেট:</strong> ${safe(targetName)}</p>
           <p><strong>টার্গেট ID:</strong> ${safe(r.target_id)}</p>
 
           ${reported ? `
-            <p><strong>রক্তের গ্রুপ:</strong> ${safe(reported.blood_group || "তথ্য নেই")}</p>
-            <p><strong>এলাকা:</strong> ${safe(reported.division || "")}, ${safe(reported.district || "")}, ${safe(reported.upazila || "")}</p>
-            <p><strong>প্রোফাইল অবস্থা:</strong> ${reported.is_approved ? "সক্রিয়" : "নিষ্ক্রিয়"}</p>
+            <p><strong>রক্তের গ্রুপ:</strong>
+              ${safe(reported.blood_group || "তথ্য নেই")}</p>
+            <p><strong>এলাকা:</strong>
+              ${safe(reported.division || "")},
+              ${safe(reported.district || "")},
+              ${safe(reported.upazila || "")}</p>
+            <p><strong>প্রোফাইল অবস্থা:</strong>
+              ${reported.is_approved ? "সক্রিয়" : "নিষ্ক্রিয়"}</p>
           ` : ""}
 
           ${reportedRequest ? `
-            <p><strong>হাসপাতাল:</strong> ${safe(reportedRequest.hospital || "তথ্য নেই")}</p>
-            <p><strong>রক্তের গ্রুপ:</strong> ${safe(reportedRequest.blood_group || "")}</p>
+            <p><strong>হাসপাতাল:</strong>
+              ${safe(reportedRequest.hospital || "তথ্য নেই")}</p>
+            <p><strong>রক্তের গ্রুপ:</strong>
+              ${safe(reportedRequest.blood_group || "")}</p>
           ` : ""}
 
           <p><strong>কারণ:</strong> ${safe(r.reason)}</p>
-          <p><strong>বিস্তারিত:</strong><br>${safe(r.details || "বিস্তারিত দেওয়া হয়নি").replace(/\n/g,"<br>")}</p>
-          <p><strong>তারিখ:</strong> ${new Date(r.created_at).toLocaleString("bn-BD")}</p>
+          <p><strong>বিস্তারিত:</strong><br>
+            ${safe(r.details || "বিস্তারিত দেওয়া হয়নি").replace(/\n/g,"<br>")}</p>
+          <p><strong>তারিখ:</strong>
+            ${new Date(r.created_at).toLocaleString("bn-BD")}</p>
           <p><strong>অবস্থা:</strong> ${safe(r.status)}</p>
 
           <div class="admin-report-actions">
-            ${["donor","user"].includes(r.target_type) && r.target_id !== currentUser.id ? `
-              <button type="button" class="small-btn" data-admin-chat="${safe(r.target_id)}">অভিযুক্তকে মেসেজ</button>
-              <button type="button" class="small-btn" data-admin-profile="${safe(r.target_id)}">প্রোফাইল দেখুন</button>
+
+            ${["donor","user"].includes(r.target_type) &&
+              r.target_id !== currentUser.id ? `
+              <button type="button" class="small-btn"
+                data-admin-chat="${safe(r.target_id)}">
+                অভিযুক্তকে মেসেজ
+              </button>
+              <button type="button" class="small-btn"
+                data-admin-profile="${safe(r.target_id)}">
+                প্রোফাইল দেখুন
+              </button>
             ` : ""}
+
             ${r.reporter_id !== currentUser.id ? `
-              <button type="button" class="small-btn" data-admin-chat="${safe(r.reporter_id)}">অভিযোগকারীকে মেসেজ</button>
+              <button type="button" class="small-btn"
+                data-admin-chat="${safe(r.reporter_id)}">
+                অভিযোগকারীকে মেসেজ
+              </button>
             ` : ""}
+
             ${conversationId ? `
-              <p><strong>Conversation ID:</strong> ${safe(conversationId)}</p>
-              <button type="button" class="small-btn" data-copy-id="${safe(conversationId)}">Conversation ID কপি</button>
-              <button type="button" class="small-btn" data-open-reported-chat="${safe(conversationId)}" data-reported-user="${safe(r.target_id)}">পুরোনো চ্যাট খুলুন</button>
+              <p><strong>Conversation ID:</strong>
+                ${safe(conversationId)}</p>
+              <button type="button" class="small-btn"
+                data-copy-id="${safe(conversationId)}">
+                Conversation ID কপি
+              </button>
+              <button type="button" class="small-btn"
+                data-open-reported-chat="${safe(conversationId)}">
+                পুরোনো চ্যাট খুলুন
+              </button>
             ` : ""}
-            <button type="button" class="small-btn" data-report-status="${safe(r.id)}" data-status="reviewing">পর্যালোচনা</button>
-            <button type="button" class="small-btn" data-report-status="${safe(r.id)}" data-status="resolved">সমাধান</button>
-            <button type="button" class="small-btn" data-report-status="${safe(r.id)}" data-status="rejected">বাতিল</button>
+
+            <button type="button" class="small-btn"
+              data-report-status="${safe(r.id)}" data-status="reviewing">
+              পর্যালোচনা
+            </button>
+
+            <button type="button" class="small-btn"
+              data-report-status="${safe(r.id)}" data-status="resolved">
+              সমাধান
+            </button>
+
+            <button type="button" class="small-btn"
+              data-report-status="${safe(r.id)}" data-status="rejected">
+              বাতিল
+            </button>
+
             ${r.target_type === "donor" ? `
-              <button type="button" class="small-btn" data-disable-user="${safe(r.target_id)}">ডোনার নিষ্ক্রিয় করুন</button>
+              <button type="button" class="small-btn"
+                data-disable-user="${safe(r.target_id)}">
+                ডোনার নিষ্ক্রিয় করুন
+              </button>
             ` : ""}
+
           </div>
         </article>
       `;
@@ -1150,6 +1370,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const {error} = await db.from("user_reports")
         .update({status:statusBtn.dataset.status})
         .eq("id",statusBtn.dataset.reportStatus);
+
       if (error) toast("অবস্থা পরিবর্তন হয়নি: " + error.message);
       else {
         toast("রিপোর্টের অবস্থা আপডেট হয়েছে।");
@@ -1166,15 +1387,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (profileBtn) {
       const {data,error} = await db.from("profiles")
         .select("id,full_name,blood_group,division,district,upazila,is_approved")
-        .eq("id",profileBtn.dataset.adminProfile).maybeSingle();
+        .eq("id",profileBtn.dataset.adminProfile)
+        .maybeSingle();
+
       if (error) {
         toast("প্রোফাইল দেখা যায়নি: " + error.message);
         return;
       }
+
       if (!data) {
         toast("প্রোফাইল পাওয়া যায়নি।");
         return;
       }
+
       alert(
         "নাম: " + (data.full_name || "") +
         "\nরক্তের গ্রুপ: " + (data.blood_group || "") +
@@ -1194,19 +1419,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (oldChatBtn) {
       const conversationId = oldChatBtn.dataset.openReportedChat;
-      const targetId = oldChatBtn.dataset.reportedUser;
-      await openConversation(conversationId,targetId);
+      await openConversation(conversationId);
       $("chat").scrollIntoView({behavior:"smooth"});
       return;
     }
 
     if (disableBtn) {
       if (!confirm("এই ডোনারের প্রোফাইল নিষ্ক্রিয় করতে চান?")) return;
+
       const {error} = await db.from("profiles")
         .update({is_approved:false})
         .eq("id",disableBtn.dataset.disableUser);
-      if (error) toast("প্রোফাইল নিষ্ক্রিয় হয়নি: " + error.message);
-      else {
+
+      if (error) {
+        toast("প্রোফাইল নিষ্ক্রিয় হয়নি: " + error.message);
+      } else {
         toast("ডোনার প্রোফাইল নিষ্ক্রিয় করা হয়েছে।");
         await loadAdminReports();
       }
@@ -1226,6 +1453,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $("resetPasswordForm").classList.remove("hidden");
       $("resetPasswordMessage").textContent = "আপনার নতুন পাসওয়ার্ড লিখুন।";
     }
+
     if (event === "SIGNED_IN" && session?.user) {
       setTimeout(() => loadSession().catch(console.error),0);
     }
