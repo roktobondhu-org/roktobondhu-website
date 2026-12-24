@@ -198,6 +198,21 @@
   <p class="form-note" style="max-width:900px;margin:25px auto;text-align:center;">গুরুত্বপূর্ণ: এই তথ্য সাধারণ সচেতনতামূলক নির্দেশনা, ব্যক্তিগত চিকিৎসা পরামর্শ নয়। রক্তদানের যোগ্যতা ও পরবর্তী দানের সময় রক্তকেন্দ্রের চিকিৎসক নির্ধারণ করবেন।</p>
 </section>
 
+<!-- REPORTER: MY REPORTS -->
+<section class="about-section hidden" id="myReportsSection">
+  <div class="section-heading">
+    <span class="eyebrow">MY REPORTS</span>
+    <h2>আমার অভিযোগ ও অ্যাডমিনের উত্তর</h2>
+    <p>আপনার জমা দেওয়া অভিযোগ এবং অ্যাডমিনের উত্তর এখানে দেখতে পারবেন।</p>
+  </div>
+  <div class="panel" style="max-width:1000px;margin:auto;padding:20px;">
+    <button type="button" class="small-btn" id="refreshMyReportsBtn">আমার রিপোর্ট রিফ্রেশ করুন</button>
+    <div id="myReportsList" class="results-grid">
+      <p>রিপোর্ট লোড হচ্ছে...</p>
+    </div>
+  </div>
+</section>
+
 <section class="chat-section" id="chat">
   <div class="section-heading">
     <span class="eyebrow">PRIVATE CHAT</span>
@@ -223,11 +238,12 @@
   </div>
 </section>
 
+<!-- ADMIN PANEL -->
 <section id="adminPanel" class="panel hidden" style="max-width:1100px;margin:40px auto;padding:24px;">
   <div class="section-heading">
     <span class="eyebrow">ADMIN ONLY</span>
     <h2>অ্যাডমিন প্যানেল</h2>
-    <p>ব্যবহারকারীদের অভিযোগ পর্যালোচনা ও প্রয়োজনীয় ব্যবস্থা নিন।</p>
+    <p>ব্যবহারকারীদের অভিযোগ পর্যালোচনা, উত্তর এবং প্রয়োজনীয় ব্যবস্থা নিন।</p>
   </div>
   <div id="adminReportList"><p>রিপোর্ট লোড হচ্ছে...</p></div>
   <button type="button" class="small-btn" id="refreshReportsBtn">রিপোর্ট রিফ্রেশ করুন</button>
@@ -270,8 +286,10 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+
   const SUPABASE_URL = "https://vfsiaewgfxzpyjuusvkm.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ou9rZZvbwNUs_lLC1WOvgA_2weLN-Md";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ou9rZZvbwNUs_lLC1WOvg_A_2weLN-Md";
+
   const { createClient } = window.supabase;
   const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const $ = id => document.getElementById(id);
@@ -288,9 +306,14 @@ document.addEventListener("DOMContentLoaded", () => {
   let authMode = "login";
 
   const bloodDivisions = {
-    Barishal:["barishal","barisal"], Chattogram:["chattogram","chattagram"],
-    Dhaka:["dhaka"], Khulna:["khulna"], Mymensingh:["mymensingh"],
-    Rajshahi:["rajshahi"], Rangpur:["rangpur"], Sylhet:["sylhet"]
+    Barishal:["barishal","barisal"],
+    Chattogram:["chattogram","chattagram"],
+    Dhaka:["dhaka"],
+    Khulna:["khulna"],
+    Mymensingh:["mymensingh"],
+    Rajshahi:["rajshahi"],
+    Rangpur:["rangpur"],
+    Sylhet:["sylhet"]
   };
 
   const urls = [
@@ -308,7 +331,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function safe(value) {
     return String(value ?? "").replace(/[&<>"']/g, c => ({
-      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
     }[c]));
   }
 
@@ -338,6 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function copyText(value) {
     if (!value) return;
+
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(value)
         .then(() => toast("কপি হয়েছে।"))
@@ -347,18 +375,31 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function formatDate(value) {
+    if (!value) return "তারিখ নেই";
+    return new Date(value).toLocaleString("bn-BD");
+  }
+
   // AUTH MODAL
 
   function setAuthMode(mode) {
     authMode = mode;
+
     $("authForm").classList.remove("hidden");
     $("resetPasswordForm").classList.add("hidden");
+
     $("loginTab").classList.toggle("active", mode === "login");
     $("signupTab").classList.toggle("active", mode === "signup");
+
     $("authNameGroup").classList.toggle("hidden", mode === "login");
     $("authName").required = mode === "signup";
-    $("authSubmit").textContent = mode === "login" ? "লগইন" : "অ্যাকাউন্ট তৈরি করুন";
-    $("authTitle").textContent = mode === "login" ? "অ্যাকাউন্টে প্রবেশ করুন" : "নতুন অ্যাকাউন্ট তৈরি করুন";
+
+    $("authSubmit").textContent =
+      mode === "login" ? "লগইন" : "অ্যাকাউন্ট তৈরি করুন";
+
+    $("authTitle").textContent =
+      mode === "login" ? "অ্যাকাউন্টে প্রবেশ করুন" : "নতুন অ্যাকাউন্ট তৈরি করুন";
+
     $("authMessage").textContent = "";
     $("forgotPasswordBtn").classList.toggle("hidden", mode !== "login");
   }
@@ -367,6 +408,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("closeAuthBtn").addEventListener("click", closeAuth);
   $("loginTab").addEventListener("click", () => setAuthMode("login"));
   $("signupTab").addEventListener("click", () => setAuthMode("signup"));
+
   setAuthMode("login");
 
   $("authModal").addEventListener("click", e => {
@@ -374,8 +416,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("registerPromptBtn").addEventListener("click", () => {
-    if (currentUser) $("donorProfile").scrollIntoView({behavior:"smooth"});
-    else openAuth();
+    if (currentUser) {
+      $("donorProfile").scrollIntoView({behavior:"smooth"});
+    } else {
+      openAuth();
+    }
   });
 
   // LOCATION HELPERS
@@ -391,17 +436,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function fillSelect(el, items, placeholder) {
     resetSelect(el, placeholder);
+
     items.forEach((item, index) => {
       const option = document.createElement("option");
       option.value = String(index);
       option.textContent = item.bn_name || item.name;
       el.appendChild(option);
     });
+
     el.disabled = false;
   }
 
   function findDivision(value) {
     const aliases = bloodDivisions[value] || [normalize(value)];
+
     return locationData.find(item =>
       aliases.includes(normalize(item.name)) ||
       aliases.includes(normalize(item.bn_name))
@@ -418,109 +466,189 @@ document.addEventListener("DOMContentLoaded", () => {
   function fillDistricts(divisionSelect, districtSelect, upazilaSelect) {
     resetSelect(districtSelect, "জেলা নির্বাচন করুন");
     resetSelect(upazilaSelect, "আগে জেলা নির্বাচন করুন");
+
     const division = findDivision(divisionSelect.value);
+
     if (!division || !Array.isArray(division.districts)) return;
+
     fillSelect(districtSelect, division.districts, "জেলা নির্বাচন করুন");
   }
 
   function fillUpazilas(divisionSelect, districtSelect, upazilaSelect) {
     resetSelect(upazilaSelect, "উপজেলা নির্বাচন করুন");
+
     const division = findDivision(divisionSelect.value);
     const district = division?.districts?.[Number(districtSelect.value)];
+
     if (!district || !Array.isArray(district.upazilas)) return;
+
     fillSelect(upazilaSelect, district.upazilas, "উপজেলা নির্বাচন করুন");
   }
 
   const divisionSelect = $("division");
   const districtSelect = $("district");
   const upazilaSelect = $("upazila");
-  divisionSelect.addEventListener("change", () => fillDistricts(divisionSelect,districtSelect,upazilaSelect));
-  districtSelect.addEventListener("change", () => fillUpazilas(divisionSelect,districtSelect,upazilaSelect));
+
+  divisionSelect.addEventListener("change", () =>
+    fillDistricts(divisionSelect, districtSelect, upazilaSelect)
+  );
+
+  districtSelect.addEventListener("change", () =>
+    fillUpazilas(divisionSelect, districtSelect, upazilaSelect)
+  );
 
   const donorDivisionSelect = $("donorDivision");
   const donorDistrictSelect = $("donorDistrict");
   const donorUpazilaSelect = $("donorUpazila");
-  donorDivisionSelect.addEventListener("change", () => fillDistricts(donorDivisionSelect,donorDistrictSelect,donorUpazilaSelect));
-  donorDistrictSelect.addEventListener("change", () => fillUpazilas(donorDivisionSelect,donorDistrictSelect,donorUpazilaSelect));
+
+  donorDivisionSelect.addEventListener("change", () =>
+    fillDistricts(donorDivisionSelect, donorDistrictSelect, donorUpazilaSelect)
+  );
+
+  donorDistrictSelect.addEventListener("change", () =>
+    fillUpazilas(donorDivisionSelect, donorDistrictSelect, donorUpazilaSelect)
+  );
 
   const requestDivisionSelect = $("requestDivision");
   const requestDistrictSelect = $("requestDistrict");
   const requestUpazilaSelect = $("requestUpazila");
-  requestDivisionSelect.addEventListener("change", () => fillDistricts(requestDivisionSelect,requestDistrictSelect,requestUpazilaSelect));
-  requestDistrictSelect.addEventListener("change", () => fillUpazilas(requestDivisionSelect,requestDistrictSelect,requestUpazilaSelect));
+
+  requestDivisionSelect.addEventListener("change", () =>
+    fillDistricts(requestDivisionSelect, requestDistrictSelect, requestUpazilaSelect)
+  );
+
+  requestDistrictSelect.addEventListener("change", () =>
+    fillUpazilas(requestDivisionSelect, requestDistrictSelect, requestUpazilaSelect)
+  );
 
   async function loadLocations() {
     $("locationStatus").textContent = "বাংলাদেশের এলাকার তথ্য লোড হচ্ছে...";
+
     for (const url of urls) {
       try {
         const response = await fetch(url);
         if (!response.ok) continue;
+
         const data = await response.json();
         const divisions = Array.isArray(data) ? data : data.divisions;
+
         if (!Array.isArray(divisions) || divisions.length !== 8) continue;
+
         locationData = divisions;
-        $("locationStatus").textContent = "এলাকার তথ্য লোড হয়েছে। বিভাগ নির্বাচন করুন।";
+
+        $("locationStatus").textContent =
+          "এলাকার তথ্য লোড হয়েছে। বিভাগ নির্বাচন করুন।";
+
         if (currentProfile) await restoreDonorLocation(currentProfile);
+
         return;
       } catch (error) {
         console.error("Location loading error:", error);
       }
     }
-    $("locationStatus").textContent = "এলাকার তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার রিফ্রেশ করুন।";
+
+    $("locationStatus").textContent =
+      "এলাকার তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার রিফ্রেশ করুন।";
   }
 
   async function restoreDonorLocation(profile) {
     if (!profile || !locationData.length) return;
+
     const divisionNames = {
-      "বরিশাল":"Barishal","চট্টগ্রাম":"Chattogram","ঢাকা":"Dhaka",
-      "খুলনা":"Khulna","ময়মনসিংহ":"Mymensingh","রাজশাহী":"Rajshahi",
-      "রংপুর":"Rangpur","সিলেট":"Sylhet"
+      "বরিশাল":"Barishal",
+      "চট্টগ্রাম":"Chattogram",
+      "ঢাকা":"Dhaka",
+      "খুলনা":"Khulna",
+      "ময়মনসিংহ":"Mymensingh",
+      "রাজশাহী":"Rajshahi",
+      "রংপুর":"Rangpur",
+      "সিলেট":"Sylhet"
     };
+
     const savedDivision = divisionNames[profile.division] || profile.division;
+
     donorDivisionSelect.value = savedDivision;
-    fillDistricts(donorDivisionSelect,donorDistrictSelect,donorUpazilaSelect);
+
+    fillDistricts(
+      donorDivisionSelect,
+      donorDistrictSelect,
+      donorUpazilaSelect
+    );
+
     const division = findDivision(savedDivision);
     if (!division) return;
-    const districtIndex = findItemIndex(division.districts || [],profile.district);
+
+    const districtIndex = findItemIndex(
+      division.districts || [],
+      profile.district
+    );
+
     if (districtIndex < 0) return;
+
     donorDistrictSelect.value = String(districtIndex);
-    fillUpazilas(donorDivisionSelect,donorDistrictSelect,donorUpazilaSelect);
+
+    fillUpazilas(
+      donorDivisionSelect,
+      donorDistrictSelect,
+      donorUpazilaSelect
+    );
+
     const district = division.districts[districtIndex];
-    const upazilaIndex = findItemIndex(district.upazilas || [],profile.upazila);
-    if (upazilaIndex >= 0) donorUpazilaSelect.value = String(upazilaIndex);
+
+    const upazilaIndex = findItemIndex(
+      district.upazilas || [],
+      profile.upazila
+    );
+
+    if (upazilaIndex >= 0) {
+      donorUpazilaSelect.value = String(upazilaIndex);
+    }
   }
 
   // SIGN UP / LOGIN
 
   $("authForm").addEventListener("submit", async e => {
     e.preventDefault();
+
     const email = $("authEmail").value.trim();
     const password = $("authPassword").value;
+
     $("authSubmit").disabled = true;
     $("authMessage").textContent = "অনুগ্রহ করে অপেক্ষা করুন...";
+
     try {
       let result;
+
       if (authMode === "signup") {
         result = await db.auth.signUp({
-          email,password,
-          options:{
-            data:{full_name:$("authName").value.trim()},
-            emailRedirectTo:window.location.origin + window.location.pathname
+          email,
+          password,
+          options: {
+            data: {
+              full_name: $("authName").value.trim()
+            },
+            emailRedirectTo:
+              window.location.origin + window.location.pathname
           }
         });
       } else {
-        result = await db.auth.signInWithPassword({email,password});
+        result = await db.auth.signInWithPassword({email, password});
       }
+
       if (result.error) throw result.error;
+
       if (authMode === "signup" && !result.data.session) {
-        $("authMessage").textContent = "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করতে বলা হলে ইনবক্স দেখুন।";
+        $("authMessage").textContent =
+          "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করতে বলা হলে ইনবক্স দেখুন।";
       } else {
         $("authMessage").textContent = "সফল হয়েছে!";
         closeAuth();
         await loadSession();
       }
+
     } catch (error) {
-      $("authMessage").textContent = error.message || "সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+      $("authMessage").textContent =
+        error.message || "সমস্যা হয়েছে। আবার চেষ্টা করুন।";
     } finally {
       $("authSubmit").disabled = false;
     }
@@ -528,20 +656,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("forgotPasswordBtn").addEventListener("click", async () => {
     const email = $("authEmail").value.trim();
+
     if (!email) {
-      $("authMessage").textContent = "প্রথমে আপনার ইমেইল ঠিকানা লিখুন।";
+      $("authMessage").textContent =
+        "প্রথমে আপনার ইমেইল ঠিকানা লিখুন.";
       $("authEmail").focus();
       return;
     }
+
     const btn = $("forgotPasswordBtn");
     btn.disabled = true;
+
     $("authMessage").textContent = "রিসেট লিংক পাঠানো হচ্ছে...";
+
     try {
-      const {error} = await db.auth.resetPasswordForEmail(email,{
-        redirectTo:window.location.origin + window.location.pathname
+      const {error} = await db.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
       });
+
       if (error) throw error;
-      $("authMessage").textContent = "আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। ইনবক্স দেখুন।";
+
+      $("authMessage").textContent =
+        "আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। ইনবক্স দেখুন।";
+
     } catch (error) {
       $("authMessage").textContent = error.message;
     } finally {
@@ -551,20 +688,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("resetPasswordForm").addEventListener("submit", async e => {
     e.preventDefault();
+
     const password = $("newPassword").value;
+
     if (password.length < 6) {
-      $("resetPasswordMessage").textContent = "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+      $("resetPasswordMessage").textContent =
+        "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
       return;
     }
+
     $("resetPasswordMessage").textContent = "পাসওয়ার্ড পরিবর্তন হচ্ছে...";
+
     try {
       const {error} = await db.auth.updateUser({password});
+
       if (error) throw error;
-      $("resetPasswordMessage").textContent = "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!";
+
+      $("resetPasswordMessage").textContent =
+        "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!";
+
       $("resetPasswordForm").classList.add("hidden");
       $("authForm").classList.remove("hidden");
       $("authPassword").value = "";
       $("resetPasswordForm").reset();
+
     } catch (error) {
       $("resetPasswordMessage").textContent = error.message;
     }
@@ -573,51 +720,83 @@ document.addEventListener("DOMContentLoaded", () => {
   // SESSION
 
   async function loadSession() {
-    const {data,error} = await db.auth.getSession();
+    const {data, error} = await db.auth.getSession();
+
     if (error) console.error(error);
+
     currentUser = data.session?.user || null;
 
     if (!currentUser) {
       isAdmin = false;
       currentProfile = null;
+
       $("adminPanel").classList.add("hidden");
+      $("myReportsSection").classList.add("hidden");
+
       $("openAuthBtn").classList.remove("hidden");
       $("logoutBtn").classList.add("hidden");
+
       setStatus("অতিথি");
+
       return;
     }
 
-    const {data:adminCheck,error:adminError} = await db.rpc("is_roktobondhu_admin");
+    const {data:adminCheck, error:adminError} =
+      await db.rpc("is_roktobondhu_admin");
+
     isAdmin = !adminError && adminCheck === true;
-    $("adminPanel").classList.toggle("hidden",!isAdmin);
+
+    $("adminPanel").classList.toggle("hidden", !isAdmin);
+    $("myReportsSection").classList.remove("hidden");
 
     $("openAuthBtn").classList.add("hidden");
     $("logoutBtn").classList.remove("hidden");
+
     setStatus(currentUser.email || "লগইন করা হয়েছে");
+
     $("donorEmail").value = currentUser.email || "";
 
     await loadOwnProfile();
-    if (isAdmin) await loadAdminReports();
+    await loadMyReports();
+
+    if (isAdmin) {
+      await loadAdminReports();
+    }
+
     await startPresence();
     await loadConversations();
   }
 
   async function loadOwnProfile() {
-    const {data,error} = await db.from("profiles")
-      .select("*").eq("id",currentUser.id).maybeSingle();
+    const {data, error} = await db.from("profiles")
+      .select("*")
+      .eq("id", currentUser.id)
+      .maybeSingle();
+
     if (error) {
       console.error(error);
       return;
     }
+
     currentProfile = data;
+
     if (data) {
       $("fullName").value = data.full_name || "";
       $("donorBlood").value = data.blood_group || "";
-      if (locationData.length) await restoreDonorLocation(data);
+
+      if (locationData.length) {
+        await restoreDonorLocation(data);
+      }
     }
-    const {data:privateData,error:privateError} = await db.from("donor_private")
-      .select("phone,last_donation_date").eq("user_id",currentUser.id).maybeSingle();
+
+    const {data:privateData, error:privateError} =
+      await db.from("donor_private")
+        .select("phone,last_donation_date")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
     if (privateError) console.error(privateError);
+
     if (privateData) {
       $("donorPhone").value = privateData.phone || "";
       $("lastDonation").value = privateData.last_donation_date || "";
@@ -628,43 +807,67 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("donorForm").addEventListener("submit", async e => {
     e.preventDefault();
+
     if (!currentUser) {
       openAuth();
       toast("তথ্য জমা দিতে আগে লগইন করুন।");
       return;
     }
+
     const status = $("donorFormStatus");
+
     if (!locationData.length) {
-      status.textContent = "এলাকার তথ্য এখনো লোড হয়নি। একটু অপেক্ষা করে চেষ্টা করুন।";
+      status.textContent =
+        "এলাকার তথ্য এখনো লোড হয়নি। একটু অপেক্ষা করে চেষ্টা করুন।";
       return;
     }
-    if (!donorDivisionSelect.value || !donorDistrictSelect.value || !donorUpazilaSelect.value) {
+
+    if (
+      !donorDivisionSelect.value ||
+      !donorDistrictSelect.value ||
+      !donorUpazilaSelect.value
+    ) {
       status.textContent = "বিভাগ, জেলা ও উপজেলা নির্বাচন করুন।";
       return;
     }
+
     status.textContent = "তথ্য জমা হচ্ছে...";
+
     const profile = {
-      id:currentUser.id,
-      full_name:$("fullName").value.trim(),
-      blood_group:$("donorBlood").value,
-      division:selectedText("donorDivision"),
-      district:selectedText("donorDistrict"),
-      upazila:selectedText("donorUpazila"),
-      is_approved:true
+      id: currentUser.id,
+      full_name: $("fullName").value.trim(),
+      blood_group: $("donorBlood").value,
+      division: selectedText("donorDivision"),
+      district: selectedText("donorDistrict"),
+      upazila: selectedText("donorUpazila"),
+      is_approved: true
     };
+
     try {
-      const p = await db.from("profiles").upsert(profile,{onConflict:"id"}).select().single();
+      const p = await db.from("profiles")
+        .upsert(profile, {onConflict:"id"})
+        .select()
+        .single();
+
       if (p.error) throw p.error;
-      const privateResult = await db.from("donor_private").upsert({
-        user_id:currentUser.id,
-        phone:$("donorPhone").value.trim(),
-        last_donation_date:$("lastDonation").value || null,
-        updated_at:new Date().toISOString()
-      },{onConflict:"user_id"});
+
+      const privateResult = await db.from("donor_private")
+        .upsert({
+          user_id: currentUser.id,
+          phone: $("donorPhone").value.trim(),
+          last_donation_date: $("lastDonation").value || null,
+          updated_at: new Date().toISOString()
+        }, {onConflict:"user_id"});
+
       if (privateResult.error) throw privateResult.error;
+
       currentProfile = p.data;
-      status.textContent = "অভিনন্দন! আপনার রক্তদাতা প্রোফাইল সক্রিয় হয়েছে।";
+
+      status.textContent =
+        "অভিনন্দন! আপনার রক্তদাতা প্রোফাইল সক্রিয় হয়েছে।";
+
       toast("রক্তদাতার তথ্য জমা হয়েছে।");
+
     } catch (error) {
       status.textContent = error.message;
     }
@@ -674,37 +877,62 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("donorSearchForm").addEventListener("submit", async e => {
     e.preventDefault();
+
     const blood = $("blood-group").value;
     const division = selectedText("division");
     const district = selectedText("district");
     const upazila = selectedText("upazila");
+
     const box = $("donorResults");
+
     box.innerHTML = "<p>রক্তদাতা খোঁজা হচ্ছে...</p>";
+
     try {
-      const {data,error} = await db.from("profiles")
+      const {data, error} = await db.from("profiles")
         .select("id,full_name,blood_group,division,district,upazila,is_approved,show_online,last_seen")
-        .eq("is_approved",true).eq("blood_group",blood)
-        .eq("division",division).eq("district",district).eq("upazila",upazila).limit(50);
+        .eq("is_approved", true)
+        .eq("blood_group", blood)
+        .eq("division", division)
+        .eq("district", district)
+        .eq("upazila", upazila)
+        .limit(50);
+
       if (error) throw error;
+
       if (!data?.length) {
-        box.innerHTML = '<p class="empty-state">এই এলাকায় সক্রিয় রক্তদাতা পাওয়া যায়নি।</p>';
+        box.innerHTML =
+          '<p class="empty-state">এই এলাকায় সক্রিয় রক্তদাতা পাওয়া যায়নি।</p>';
         return;
       }
+
       box.innerHTML = data.map(d => `
         <article class="result-card">
-          <div class="result-top"><strong>${safe(d.full_name)}</strong><span class="blood-pill">${safe(d.blood_group)}</span></div>
+          <div class="result-top">
+            <strong>${safe(d.full_name)}</strong>
+            <span class="blood-pill">${safe(d.blood_group)}</span>
+          </div>
           <p>${safe(d.district)}, ${safe(d.upazila)}</p>
-          <p class="online-label">${d.show_online && isRecentlySeen(d.last_seen) ? "🟢 অনলাইন" : "⚪ অফলাইন"}</p>
+          <p class="online-label">
+            ${d.show_online && isRecentlySeen(d.last_seen)
+              ? "🟢 অনলাইন" : "⚪ অফলাইন"}
+          </p>
           <button class="small-btn" data-chat-user="${safe(d.id)}">মেসেজ করুন</button>
           <button class="small-btn" data-report-user="${safe(d.id)}">🚩 রিপোর্ট করুন</button>
         </article>
       `).join("");
+
       box.querySelectorAll("[data-chat-user]").forEach(btn =>
-        btn.addEventListener("click",() => startChat(btn.dataset.chatUser))
+        btn.addEventListener("click", () =>
+          startChat(btn.dataset.chatUser)
+        )
       );
+
       box.querySelectorAll("[data-report-user]").forEach(btn =>
-        btn.addEventListener("click",() => reportUser(btn.dataset.reportUser,"donor"))
+        btn.addEventListener("click", () =>
+          reportUser(btn.dataset.reportUser, "donor")
+        )
       );
+
     } catch (error) {
       box.innerHTML = `<p class="error-text">${safe(error.message)}</p>`;
     }
@@ -712,143 +940,319 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // REPORT USER
 
-  async function reportUser(targetId,targetType="user",conversationId=null) {
+  async function reportUser(targetId, targetType = "user", conversationId = null) {
     if (!currentUser) {
       openAuth();
       toast("রিপোর্ট করতে আগে লগইন করুন।");
       return;
     }
+
     if (targetId === currentUser.id) {
       toast("নিজেকে রিপোর্ট করা যাবে না।");
       return;
     }
-    const reason = prompt("অভিযোগের কারণ লিখুন:\nযেমন: হয়রানি, প্রতারণা, অশালীন আচরণ, ভুয়া পরিচয়");
+
+    const reason = prompt(
+      "অভিযোগের কারণ লিখুন:\nযেমন: হয়রানি, প্রতারণা, অশালীন আচরণ, ভুয়া পরিচয়"
+    );
+
     if (!reason || !reason.trim()) return;
+
     const details = prompt("অভিযোগের বিস্তারিত লিখুন। (ঐচ্ছিক)");
+
     const finalDetails = [
       details?.trim() || "",
       conversationId ? "Conversation ID: " + conversationId : ""
     ].filter(Boolean).join("\n\n");
+
     try {
       const {error} = await db.from("user_reports").insert({
-        reporter_id:currentUser.id,
-        target_type:targetType,
-        target_id:targetId,
-        reason:reason.trim(),
-        details:finalDetails || null
+        reporter_id: currentUser.id,
+        target_type: targetType,
+        target_id: targetId,
+        reason: reason.trim(),
+        details: finalDetails || null,
+        status: "pending"
       });
+
       if (error) throw error;
+
       toast("আপনার অভিযোগ সফলভাবে জমা হয়েছে। ধন্যবাদ।");
+
+      await loadMyReports();
+
+      if (isAdmin) await loadAdminReports();
+
     } catch (error) {
       toast("রিপোর্ট জমা হয়নি: " + error.message);
     }
   }
 
+  // MY REPORTS: REPORTER VIEW
+
+  async function loadMyReports() {
+    const box = $("myReportsList");
+
+    if (!currentUser) {
+      $("myReportsSection").classList.add("hidden");
+      return;
+    }
+
+    $("myReportsSection").classList.remove("hidden");
+    box.innerHTML = "<p>আপনার রিপোর্ট লোড হচ্ছে...</p>";
+
+    try {
+      const {data:reports, error} = await db.from("user_reports")
+        .select("id,target_type,target_id,reason,details,status,created_at")
+        .eq("reporter_id", currentUser.id)
+        .order("created_at", {ascending:false});
+
+      if (error) throw error;
+
+      if (!reports?.length) {
+        box.innerHTML =
+          '<p class="empty-state">আপনি এখনো কোনো অভিযোগ জমা দেননি।</p>';
+        return;
+      }
+
+      const reportIds = reports.map(r => r.id);
+
+      const {data:replies, error:replyError} = await db.from("report_replies")
+        .select("id,report_id,reply,created_at")
+        .in("report_id", reportIds)
+        .order("created_at", {ascending:true});
+
+      if (replyError) throw replyError;
+
+      const replyMap = {};
+
+      (replies || []).forEach(reply => {
+        if (!replyMap[reply.report_id]) {
+          replyMap[reply.report_id] = [];
+        }
+
+        replyMap[reply.report_id].push(reply);
+      });
+
+      const statusNames = {
+        pending: "নতুন অভিযোগ",
+        reviewing: "পর্যালোচনাধীন",
+        resolved: "সমাধান হয়েছে",
+        rejected: "বাতিল করা হয়েছে"
+      };
+
+      box.innerHTML = reports.map(r => {
+        const reportReplies = replyMap[r.id] || [];
+
+        return `
+          <article class="result-card">
+            <h3>🚩 আপনার অভিযোগ</h3>
+
+            <p><strong>রিপোর্ট নম্বর:</strong> ${safe(r.id)}</p>
+
+            <p><strong>অভিযোগের ধরন:</strong>
+              ${safe(r.target_type)}</p>
+
+            <p><strong>কারণ:</strong>
+              ${safe(r.reason)}</p>
+
+            <p><strong>বিস্তারিত:</strong><br>
+              ${safe(r.details || "বিস্তারিত দেওয়া হয়নি").replace(/\n/g,"<br>")}
+            </p>
+
+            <p><strong>জমা দেওয়ার সময়:</strong>
+              ${formatDate(r.created_at)}</p>
+
+            <p><strong>বর্তমান অবস্থা:</strong>
+              ${safe(statusNames[r.status] || r.status || "অপেক্ষমাণ")}
+            </p>
+
+            <div style="margin-top:16px;padding:14px;background:#f8f8f8;border-radius:10px;">
+              <h3>💬 অ্যাডমিনের উত্তর</h3>
+
+              ${reportReplies.length ? reportReplies.map(reply => `
+                <div style="padding:12px;margin:10px 0;background:#fff;border-left:4px solid #d33;border-radius:8px;">
+                  <p style="white-space:pre-wrap;">${safe(reply.reply)}</p>
+                  <small>${formatDate(reply.created_at)}</small>
+                </div>
+              `).join("") : `
+                <p class="muted">অ্যাডমিন এখনো উত্তর দেননি। উত্তর দেওয়া হলে এখানে দেখতে পাবেন।</p>
+              `}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+    } catch (error) {
+      console.error("My reports error:", error);
+      box.innerHTML =
+        `<p class="error-text">আপনার রিপোর্ট লোড হয়নি: ${safe(error.message)}</p>`;
+    }
+  }
+
+  $("refreshMyReportsBtn").addEventListener("click", () => {
+    if (currentUser) loadMyReports();
+  });
+
   // ONLINE STATUS
 
   async function updateLastSeen() {
     if (!currentUser || !currentProfile?.show_online) return;
-    await db.from("profiles").update({last_seen:new Date().toISOString()}).eq("id",currentUser.id);
+
+    await db.from("profiles")
+      .update({last_seen:new Date().toISOString()})
+      .eq("id", currentUser.id);
   }
 
   async function startPresence() {
     if (!currentUser) return;
-    if (presenceChannel) await db.removeChannel(presenceChannel);
-    presenceChannel = db.channel("roktobondhu-online",{config:{presence:{key:currentUser.id}}});
+
+    if (presenceChannel) {
+      await db.removeChannel(presenceChannel);
+    }
+
+    presenceChannel = db.channel("roktobondhu-online", {
+      config: {presence:{key:currentUser.id}}
+    });
+
     presenceChannel.subscribe(async status => {
       if (status === "SUBSCRIBED") {
         await presenceChannel.track({
-          user_id:currentUser.id,
-          full_name:currentProfile?.full_name || currentUser.email,
-          online_at:new Date().toISOString()
+          user_id: currentUser.id,
+          full_name: currentProfile?.full_name || currentUser.email,
+          online_at: new Date().toISOString()
         });
       }
     });
+
     await updateLastSeen();
+
     if (presenceTimer) clearInterval(presenceTimer);
-    presenceTimer = setInterval(updateLastSeen,60000);
+
+    presenceTimer = setInterval(updateLastSeen, 60000);
   }
 
   // LOGOUT
 
-  $("logoutBtn").addEventListener("click",async () => {
+  $("logoutBtn").addEventListener("click", async () => {
     await updateLastSeen();
+
     await db.auth.signOut();
+
     currentUser = null;
     currentProfile = null;
     activeConversation = null;
     activeChatUser = null;
     isAdmin = false;
+
     $("adminPanel").classList.add("hidden");
+    $("myReportsSection").classList.add("hidden");
+
     $("openAuthBtn").classList.remove("hidden");
     $("logoutBtn").classList.add("hidden");
+
     setStatus("অতিথি");
     $("donorEmail").value = "";
-    $("chatList").textContent = "লগইন করলে আপনার কথোপকথন এখানে দেখা যাবে।";
-    $("chatWindow").innerHTML = '<p class="muted">কথোপকথন খুলতে লগইন করুন।</p>';
+
+    $("chatList").textContent =
+      "লগইন করলে আপনার কথোপকথন এখানে দেখা যাবে।";
+
+    $("chatWindow").innerHTML =
+      '<p class="muted">কথোপকথন খুলতে লগইন করুন।</p>';
+
+    $("myReportsList").innerHTML = "";
+
     if (presenceChannel) {
       await db.removeChannel(presenceChannel);
       presenceChannel = null;
     }
+
     if (messageChannel) {
       await db.removeChannel(messageChannel);
       messageChannel = null;
     }
+
     if (presenceTimer) {
       clearInterval(presenceTimer);
       presenceTimer = null;
     }
+
     toast("লগআউট সফল হয়েছে।");
   });
 
   // BLOOD REQUEST SUBMIT
 
-  $("requestForm").addEventListener("submit",async e => {
+  $("requestForm").addEventListener("submit", async e => {
     e.preventDefault();
+
     if (!currentUser) {
       openAuth();
-      $("requestStatus").textContent = "অনুরোধ জমা দিতে আগে লগইন করুন।";
+      $("requestStatus").textContent =
+        "অনুরোধ জমা দিতে আগে লগইন করুন।";
       return;
     }
+
     const status = $("requestStatus");
+
     const {data:{session}} = await db.auth.getSession();
+
     if (!session) {
-      status.textContent = "আপনার লগইন সেশন পাওয়া যাচ্ছে না। আবার লগইন করুন।";
+      status.textContent =
+        "আপনার লগইন সেশন পাওয়া যাচ্ছে না। আবার লগইন করুন।";
       return;
     }
+
     if (!locationData.length) {
-      status.textContent = "এলাকার তথ্য লোড হয়নি। একটু অপেক্ষা করে আবার চেষ্টা করুন।";
+      status.textContent =
+        "এলাকার তথ্য লোড হয়নি। একটু অপেক্ষা করে আবার চেষ্টা করুন।";
       return;
     }
-    if (!requestDivisionSelect.value || !requestDistrictSelect.value || !requestUpazilaSelect.value) {
+
+    if (
+      !requestDivisionSelect.value ||
+      !requestDistrictSelect.value ||
+      !requestUpazilaSelect.value
+    ) {
       status.textContent = "বিভাগ, জেলা ও উপজেলা নির্বাচন করুন।";
       return;
     }
-    if (!$("neededAt").value || Number.isNaN(new Date($("neededAt").value).getTime())) {
-      status.textContent = "সঠিক প্রয়োজনের তারিখ ও সময় নির্বাচন করুন.";
+
+    if (
+      !$("neededAt").value ||
+      Number.isNaN(new Date($("neededAt").value).getTime())
+    ) {
+      status.textContent = "সঠিক প্রয়োজনের তারিখ ও সময় নির্বাচন করুন।";
       return;
     }
+
     status.textContent = "অনুরোধ জমা হচ্ছে...";
+
     try {
       const {error} = await db.from("blood_requests").insert({
-        requester_id:currentUser.id,
-        patient_name:$("patientName").value.trim(),
-        blood_group:$("requestBlood").value,
-        hospital:$("hospital").value.trim() || "হাসপাতালের নাম জানা নেই",
-        division:selectedText("requestDivision"),
-        district:selectedText("requestDistrict"),
-        upazila:selectedText("requestUpazila"),
-        units:Number($("units").value),
-        needed_at:new Date($("neededAt").value).toISOString(),
-        details:$("requestDetails").value.trim(),
-        status:"open"
+        requester_id: currentUser.id,
+        patient_name: $("patientName").value.trim(),
+        blood_group: $("requestBlood").value,
+        hospital: $("hospital").value.trim() || "হাসপাতালের নাম জানা নেই",
+        division: selectedText("requestDivision"),
+        district: selectedText("requestDistrict"),
+        upazila: selectedText("requestUpazila"),
+        units: Number($("units").value),
+        needed_at: new Date($("neededAt").value).toISOString(),
+        details: $("requestDetails").value.trim(),
+        status: "open"
       });
+
       if (error) throw error;
+
       status.textContent = "রক্তের অনুরোধ জমা হয়েছে।";
+
       $("requestForm").reset();
-      resetSelect(requestDistrictSelect,"আগে বিভাগ নির্বাচন করুন");
-      resetSelect(requestUpazilaSelect,"আগে জেলা নির্বাচন করুন");
+
+      resetSelect(requestDistrictSelect, "আগে বিভাগ নির্বাচন করুন");
+      resetSelect(requestUpazilaSelect, "আগে জেলা নির্বাচন করুন");
+
       await loadRequests();
+
     } catch (error) {
       status.textContent = error.message;
     }
@@ -858,27 +1262,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadRequests() {
     const box = $("requestList");
+
     const {data,error} = await db.from("blood_requests")
       .select("id,patient_name,blood_group,hospital,division,district,upazila,units,needed_at,details")
-      .eq("status","open").order("created_at",{ascending:false}).limit(20);
+      .eq("status", "open")
+      .order("created_at", {ascending:false})
+      .limit(20);
+
     if (error) {
       box.innerHTML = `<p class="muted">${safe(error.message)}</p>`;
       return;
     }
+
     box.innerHTML = (data || []).map(r => `
       <article class="result-card">
-        <div class="result-top"><strong>${safe(r.patient_name)}</strong><span class="blood-pill">${safe(r.blood_group)}</span></div>
+        <div class="result-top">
+          <strong>${safe(r.patient_name)}</strong>
+          <span class="blood-pill">${safe(r.blood_group)}</span>
+        </div>
         <p><strong>হাসপাতাল:</strong> ${safe(r.hospital || "হাসপাতালের নাম জানা নেই")}</p>
         <p><strong>বিভাগ:</strong> ${safe(r.division || "তথ্য নেই")}</p>
         <p><strong>জেলা:</strong> ${safe(r.district)}</p>
         <p><strong>উপজেলা:</strong> ${safe(r.upazila)}</p>
-        <p>প্রয়োজন: ${r.needed_at ? new Date(r.needed_at).toLocaleString("bn-BD") : "সময় উল্লেখ নেই"} · ${safe(r.units)} ব্যাগ</p>
+        <p>প্রয়োজন: ${r.needed_at ? formatDate(r.needed_at) : "সময় উল্লেখ নেই"} · ${safe(r.units)} ব্যাগ</p>
         <p>${safe(r.details || "")}</p>
         <button type="button" class="small-btn" data-report-request="${safe(r.id)}">🚩 রিপোর্ট করুন</button>
       </article>
     `).join("") || '<p class="empty-state">এখনো কোনো রক্তের অনুরোধ নেই।</p>';
+
     box.querySelectorAll("[data-report-request]").forEach(btn =>
-      btn.addEventListener("click",() => reportUser(btn.dataset.reportRequest,"blood_request"))
+      btn.addEventListener("click", () =>
+        reportUser(btn.dataset.reportRequest, "blood_request")
+      )
     );
   }
 
@@ -890,11 +1305,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const {data,error} = await db.from("conversations")
       .select("id,user_one,user_two,created_at")
       .or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`)
-      .order("created_at",{ascending:false});
+      .order("created_at", {ascending:false});
 
     if (error) {
       $("chatList").textContent = "Chat Error: " + error.message;
-      console.error("Conversation Error:",error);
+      console.error("Conversation Error:", error);
       return;
     }
 
@@ -908,31 +1323,36 @@ document.addEventListener("DOMContentLoaded", () => {
     ))];
 
     const {data:people,error:peopleError} = await db.from("profiles")
-      .select("id,full_name").in("id",otherIds);
+      .select("id,full_name")
+      .in("id", otherIds);
 
     if (peopleError) console.error(peopleError);
 
-    const names = Object.fromEntries((people || []).map(p => [p.id,p.full_name]));
+    const names = Object.fromEntries(
+      (people || []).map(p => [p.id, p.full_name])
+    );
 
     $("chatList").innerHTML = data.map(c => {
-      const other = c.user_one === currentUser.id ? c.user_two : c.user_one;
+      const other =
+        c.user_one === currentUser.id ? c.user_two : c.user_one;
+
       return `
         <button class="conversation-btn"
           data-conversation="${safe(c.id)}"
           data-other="${safe(other)}">
           ${safe(names[other] || "RoktoBondhu সদস্য")}
-        </button>`;
+        </button>
+      `;
     }).join("");
 
     $("chatList").querySelectorAll("[data-conversation]").forEach(btn =>
-      btn.addEventListener("click",() =>
+      btn.addEventListener("click", () =>
         openConversation(btn.dataset.conversation)
       )
     );
   }
 
   // START NEW CHAT
-  // অ্যাডমিনও এই ফাংশন দিয়ে অভিযোগকারী বা অভিযুক্তের সঙ্গে নতুন চ্যাট শুরু করতে পারবেন।
 
   async function startChat(otherId) {
     if (!currentUser) {
@@ -961,43 +1381,48 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!conversation) {
         const {data,error} = await db.from("conversations")
           .insert({
-            user_one:currentUser.id,
-            user_two:otherId
+            user_one: currentUser.id,
+            user_two: otherId
           })
           .select("id,user_one,user_two")
           .single();
 
         if (error) throw error;
+
         conversation = data;
       }
 
       await loadConversations();
       await openConversation(conversation.id);
+
       $("chat").scrollIntoView({behavior:"smooth"});
 
     } catch (error) {
-      console.error("Start chat error:",error);
+      console.error("Start chat error:", error);
       toast("নতুন চ্যাট শুরু করা যায়নি: " + error.message);
     }
   }
 
   // OPEN CHAT
-  // conversation ID থেকে প্রকৃত অংশগ্রহণকারীদের বের করা হয়।
-  // পুরোনো চ্যাটে অ্যাডমিন অংশগ্রহণকারী না হলেও SQL policy অনুযায়ী দেখতে ও উত্তর দিতে পারবেন।
 
   async function openConversation(conversationId) {
     if (!currentUser || !conversationId) return;
 
     try {
-      const {data:conversation,error:conversationError} = await db.from("conversations")
-        .select("id,user_one,user_two")
-        .eq("id",conversationId)
-        .single();
+      const {data:conversation,error:conversationError} =
+        await db.from("conversations")
+          .select("id,user_one,user_two")
+          .eq("id", conversationId)
+          .single();
 
       if (conversationError) throw conversationError;
       if (!conversation) throw new Error("কথোপকথন পাওয়া যায়নি।");
 
-      const participantIds = [conversation.user_one,conversation.user_two];
+      const participantIds = [
+        conversation.user_one,
+        conversation.user_two
+      ];
+
       const isParticipant = participantIds.includes(currentUser.id);
 
       if (!isParticipant && !isAdmin) {
@@ -1010,31 +1435,36 @@ document.addEventListener("DOMContentLoaded", () => {
       let subheading = "ব্যক্তিগত কথোপকথন";
 
       if (isParticipant) {
-        otherId = conversation.user_one === currentUser.id
-          ? conversation.user_two
-          : conversation.user_one;
+        otherId =
+          conversation.user_one === currentUser.id
+            ? conversation.user_two
+            : conversation.user_one;
 
         const {data:person,error:personError} = await db.from("profiles")
           .select("full_name")
-          .eq("id",otherId)
+          .eq("id", otherId)
           .maybeSingle();
 
         if (personError) console.error(personError);
+
         heading = person?.full_name || "RoktoBondhu সদস্য";
 
       } else {
-        // অ্যাডমিন পুরোনো কথোপকথন পর্যবেক্ষণ করছেন
         const {data:people,error:peopleError} = await db.from("profiles")
           .select("id,full_name")
-          .in("id",participantIds);
+          .in("id", participantIds);
 
         if (peopleError) throw peopleError;
 
         const names = Object.fromEntries(
-          (people || []).map(p => [p.id,p.full_name || "RoktoBondhu সদস্য"])
+          (people || []).map(p => [
+            p.id,
+            p.full_name || "RoktoBondhu সদস্য"
+          ])
         );
 
         heading = "পুরোনো কথোপকথন";
+
         subheading =
           "অংশগ্রহণকারী: " +
           (names[conversation.user_one] || "সদস্য") +
@@ -1050,6 +1480,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="chat-heading">
           <strong>${safe(heading)}</strong>
           <span>${safe(subheading)}</span>
+
           ${isParticipant && otherId ? `
             <button type="button" class="small-btn" id="reportChatUserBtn">
               🚩 এই ব্যক্তিকে রিপোর্ট করুন
@@ -1069,9 +1500,10 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
 
       const reportButton = $("reportChatUserBtn");
+
       if (reportButton) {
-        reportButton.addEventListener("click",() =>
-          reportUser(otherId,"user",conversationId)
+        reportButton.addEventListener("click", () =>
+          reportUser(otherId, "user", conversationId)
         );
       }
 
@@ -1083,19 +1515,19 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       messageChannel = db.channel("messages-" + conversationId)
-        .on("postgres_changes",{
-          event:"INSERT",
-          schema:"public",
-          table:"messages",
-          filter:"conversation_id=eq." + conversationId
-        },payload => {
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: "conversation_id=eq." + conversationId
+        }, payload => {
           if (activeConversation === conversationId) {
             appendMessage(payload.new);
           }
         })
         .subscribe();
 
-      $("messageForm").addEventListener("submit",async e => {
+      $("messageForm").addEventListener("submit", async e => {
         e.preventDefault();
 
         const input = $("messageInput");
@@ -1108,9 +1540,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
           const {error} = await db.from("messages").insert({
-            conversation_id:conversationId,
-            sender_id:currentUser.id,
-            message:message
+            conversation_id: conversationId,
+            sender_id: currentUser.id,
+            message: message
           });
 
           if (error) throw error;
@@ -1126,21 +1558,22 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
     } catch (error) {
-      console.error("Open conversation error:",error);
+      console.error("Open conversation error:", error);
       toast("চ্যাট খোলা যায়নি: " + error.message);
     }
   }
 
   async function loadMessages(conversationId = activeConversation) {
     const box = $("messages");
+
     if (!box || !conversationId) return;
 
     box.innerHTML = "<p class='muted'>মেসেজ লোড হচ্ছে...</p>";
 
     const {data,error} = await db.from("messages")
       .select("id,sender_id,message,created_at")
-      .eq("conversation_id",conversationId)
-      .order("created_at",{ascending:true})
+      .eq("conversation_id", conversationId)
+      .order("created_at", {ascending:true})
       .limit(200);
 
     if (error) {
@@ -1149,11 +1582,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     box.innerHTML = "";
+
     (data || []).forEach(appendMessage);
   }
 
   function appendMessage(message) {
     const box = $("messages");
+
     if (!box || !message) return;
 
     const existing = box.querySelector(
@@ -1163,6 +1598,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (existing) return;
 
     const item = document.createElement("div");
+
     item.className =
       "message " +
       (message.sender_id === currentUser?.id ? "mine" : "theirs");
@@ -1173,12 +1609,12 @@ document.addEventListener("DOMContentLoaded", () => {
     messageText.textContent = message.message || "";
 
     const messageTime = document.createElement("small");
-    messageTime.textContent = new Date(message.created_at).toLocaleString("bn-BD");
+    messageTime.textContent = formatDate(message.created_at);
 
     item.appendChild(messageText);
     item.appendChild(messageTime);
-    box.appendChild(item);
 
+    box.appendChild(item);
     box.scrollTop = box.scrollHeight;
   }
 
@@ -1188,11 +1624,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isAdmin) return;
 
     const box = $("adminReportList");
+
     box.innerHTML = "<p>রিপোর্ট লোড হচ্ছে...</p>";
 
     const {data:reports,error} = await db.from("user_reports")
       .select("*")
-      .order("created_at",{ascending:false});
+      .order("created_at", {ascending:false});
 
     if (error) {
       box.textContent = "রিপোর্ট লোড হয়নি: " + error.message;
@@ -1205,12 +1642,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const profileIds = [...new Set([
-      ...reports.filter(r => ["donor","user"].includes(r.target_type)).map(r => r.target_id),
+      ...reports
+        .filter(r => ["donor","user"].includes(r.target_type))
+        .map(r => r.target_id),
       ...reports.map(r => r.reporter_id)
     ])];
 
     const requestIds = [...new Set(
-      reports.filter(r => r.target_type === "blood_request").map(r => r.target_id)
+      reports
+        .filter(r => r.target_type === "blood_request")
+        .map(r => r.target_id)
     )];
 
     let people = [];
@@ -1219,23 +1660,59 @@ document.addEventListener("DOMContentLoaded", () => {
     if (profileIds.length) {
       const result = await db.from("profiles")
         .select("id,full_name,blood_group,division,district,upazila,is_approved")
-        .in("id",profileIds);
+        .in("id", profileIds);
 
-      if (!result.error) people = result.data || [];
-      else console.error("Admin profiles error:",result.error);
+      if (!result.error) {
+        people = result.data || [];
+      } else {
+        console.error("Admin profiles error:", result.error);
+      }
     }
 
     if (requestIds.length) {
       const result = await db.from("blood_requests")
         .select("id,patient_name,blood_group,hospital,division,district,upazila")
-        .in("id",requestIds);
+        .in("id", requestIds);
 
-      if (!result.error) requests = result.data || [];
-      else console.error("Admin requests error:",result.error);
+      if (!result.error) {
+        requests = result.data || [];
+      } else {
+        console.error("Admin requests error:", result.error);
+      }
     }
 
-    const profiles = Object.fromEntries(people.map(p => [p.id,p]));
-    const requestMap = Object.fromEntries(requests.map(r => [r.id,r]));
+    const profiles = Object.fromEntries(
+      people.map(p => [p.id, p])
+    );
+
+    const requestMap = Object.fromEntries(
+      requests.map(r => [r.id, r])
+    );
+
+    // সব রিপোর্টের অ্যাডমিন উত্তর একসঙ্গে লোড
+    const reportIds = reports.map(r => r.id);
+
+    const {data:allReplies,error:allRepliesError} =
+      await db.from("report_replies")
+        .select("id,report_id,admin_id,reply,created_at")
+        .in("report_id", reportIds)
+        .order("created_at", {ascending:true});
+
+    if (allRepliesError) {
+      box.innerHTML =
+        `<p class="error-text">রিপোর্টের উত্তর লোড হয়নি: ${safe(allRepliesError.message)}</p>`;
+      return;
+    }
+
+    const replyMap = {};
+
+    (allReplies || []).forEach(reply => {
+      if (!replyMap[reply.report_id]) {
+        replyMap[reply.report_id] = [];
+      }
+
+      replyMap[reply.report_id].push(reply);
+    });
 
     box.innerHTML = reports.map(r => {
       const reporter = profiles[r.reporter_id];
@@ -1251,21 +1728,30 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       const conversationId = match ? match[1] : "";
+      const reportReplies = replyMap[r.id] || [];
 
       return `
-        <article class="result-card admin-report-card">
+        <article class="result-card admin-report-card"
+          style="margin-bottom:22px;">
+
           <h3>🚩 অভিযোগ: ${safe(r.target_type)}</h3>
 
           <p><strong>রিপোর্ট ID:</strong> ${safe(r.id)}</p>
+
           <button type="button" class="small-btn"
             data-copy-id="${safe(r.id)}">রিপোর্ট ID কপি</button>
 
           <p><strong>অভিযোগকারী:</strong>
             ${safe(reporter?.full_name || r.reporter_id)}</p>
-          <p><strong>অভিযোগকারীর ID:</strong> ${safe(r.reporter_id)}</p>
 
-          <p><strong>অভিযুক্ত/টার্গেট:</strong> ${safe(targetName)}</p>
-          <p><strong>টার্গেট ID:</strong> ${safe(r.target_id)}</p>
+          <p><strong>অভিযোগকারীর ID:</strong>
+            ${safe(r.reporter_id)}</p>
+
+          <p><strong>অভিযুক্ত/টার্গেট:</strong>
+            ${safe(targetName)}</p>
+
+          <p><strong>টার্গেট ID:</strong>
+            ${safe(r.target_id)}</p>
 
           ${reported ? `
             <p><strong>রক্তের গ্রুপ:</strong>
@@ -1286,11 +1772,51 @@ document.addEventListener("DOMContentLoaded", () => {
           ` : ""}
 
           <p><strong>কারণ:</strong> ${safe(r.reason)}</p>
+
           <p><strong>বিস্তারিত:</strong><br>
-            ${safe(r.details || "বিস্তারিত দেওয়া হয়নি").replace(/\n/g,"<br>")}</p>
+            ${safe(r.details || "বিস্তারিত দেওয়া হয়নি").replace(/\n/g,"<br>")}
+          </p>
+
           <p><strong>তারিখ:</strong>
-            ${new Date(r.created_at).toLocaleString("bn-BD")}</p>
-          <p><strong>অবস্থা:</strong> ${safe(r.status)}</p>
+            ${formatDate(r.created_at)}</p>
+
+          <p><strong>অবস্থা:</strong> ${safe(r.status || "pending")}</p>
+
+          <!-- ADMIN REPLY HISTORY -->
+          <div style="margin:15px 0;padding:14px;background:#f8f8f8;border-radius:10px;">
+            <h3>💬 আগের অ্যাডমিন উত্তর</h3>
+
+            ${reportReplies.length ? reportReplies.map(reply => `
+              <div style="background:#fff;padding:12px;margin:10px 0;border-left:4px solid #d33;border-radius:8px;">
+                <p style="white-space:pre-wrap;">${safe(reply.reply)}</p>
+                <small>${formatDate(reply.created_at)}</small>
+              </div>
+            `).join("") : `
+              <p class="muted">এখনো কোনো উত্তর পাঠানো হয়নি।</p>
+            `}
+          </div>
+
+          <!-- ADMIN REPLY FORM -->
+          <form class="admin-reply-form"
+            data-reply-form="${safe(r.id)}"
+            style="margin:15px 0;">
+
+            <label><strong>অভিযোগকারীকে উত্তর দিন</strong></label>
+
+            <textarea
+              data-reply-input="${safe(r.id)}"
+              rows="3"
+              maxlength="3000"
+              required
+              placeholder="আপনার উত্তর লিখুন..."
+              style="width:100%;margin:10px 0;padding:12px;border-radius:8px;"
+            ></textarea>
+
+            <button type="submit" class="primary-btn"
+              data-reply-submit="${safe(r.id)}">
+              উত্তর পাঠান
+            </button>
+          </form>
 
           <div class="admin-report-actions">
 
@@ -1300,6 +1826,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 data-admin-chat="${safe(r.target_id)}">
                 অভিযুক্তকে মেসেজ
               </button>
+
               <button type="button" class="small-btn"
                 data-admin-profile="${safe(r.target_id)}">
                 প্রোফাইল দেখুন
@@ -1316,10 +1843,12 @@ document.addEventListener("DOMContentLoaded", () => {
             ${conversationId ? `
               <p><strong>Conversation ID:</strong>
                 ${safe(conversationId)}</p>
+
               <button type="button" class="small-btn"
                 data-copy-id="${safe(conversationId)}">
                 Conversation ID কপি
               </button>
+
               <button type="button" class="small-btn"
                 data-open-reported-chat="${safe(conversationId)}">
                 পুরোনো চ্যাট খুলুন
@@ -1327,17 +1856,20 @@ document.addEventListener("DOMContentLoaded", () => {
             ` : ""}
 
             <button type="button" class="small-btn"
-              data-report-status="${safe(r.id)}" data-status="reviewing">
+              data-report-status="${safe(r.id)}"
+              data-status="reviewing">
               পর্যালোচনা
             </button>
 
             <button type="button" class="small-btn"
-              data-report-status="${safe(r.id)}" data-status="resolved">
+              data-report-status="${safe(r.id)}"
+              data-status="resolved">
               সমাধান
             </button>
 
             <button type="button" class="small-btn"
-              data-report-status="${safe(r.id)}" data-status="rejected">
+              data-report-status="${safe(r.id)}"
+              data-status="rejected">
               বাতিল
             </button>
 
@@ -1356,7 +1888,53 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ADMIN REPORT BUTTON ACTIONS
 
-  $("adminReportList").addEventListener("click",async e => {
+  $("adminReportList").addEventListener("submit", async e => {
+    const form = e.target.closest("[data-reply-form]");
+
+    if (!form) return;
+
+    e.preventDefault();
+
+    if (!isAdmin || !currentUser) {
+      toast("শুধু অ্যাডমিন উত্তর দিতে পারবেন।");
+      return;
+    }
+
+    const reportId = form.dataset.replyForm;
+    const input = form.querySelector("[data-reply-input]");
+    const button = form.querySelector("[data-reply-submit]");
+    const replyText = input.value.trim();
+
+    if (!replyText) {
+      toast("উত্তর লিখুন।");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "পাঠানো হচ্ছে...";
+
+    try {
+      const {error} = await db.from("report_replies").insert({
+        report_id: reportId,
+        admin_id: currentUser.id,
+        reply: replyText
+      });
+
+      if (error) throw error;
+
+      toast("অভিযোগকারীর কাছে উত্তর পাঠানো হয়েছে।");
+
+      await loadAdminReports();
+
+    } catch (error) {
+      console.error("Admin reply error:", error);
+      toast("উত্তর পাঠানো যায়নি: " + error.message);
+      button.disabled = false;
+      button.textContent = "উত্তর পাঠান";
+    }
+  });
+
+  $("adminReportList").addEventListener("click", async e => {
     if (!isAdmin) return;
 
     const statusBtn = e.target.closest("[data-report-status]");
@@ -1369,13 +1947,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (statusBtn) {
       const {error} = await db.from("user_reports")
         .update({status:statusBtn.dataset.status})
-        .eq("id",statusBtn.dataset.reportStatus);
+        .eq("id", statusBtn.dataset.reportStatus);
 
-      if (error) toast("অবস্থা পরিবর্তন হয়নি: " + error.message);
-      else {
+      if (error) {
+        toast("অবস্থা পরিবর্তন হয়নি: " + error.message);
+      } else {
         toast("রিপোর্টের অবস্থা আপডেট হয়েছে।");
+
         await loadAdminReports();
       }
+
       return;
     }
 
@@ -1387,7 +1968,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (profileBtn) {
       const {data,error} = await db.from("profiles")
         .select("id,full_name,blood_group,division,district,upazila,is_approved")
-        .eq("id",profileBtn.dataset.adminProfile)
+        .eq("id", profileBtn.dataset.adminProfile)
         .maybeSingle();
 
       if (error) {
@@ -1409,6 +1990,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "\nঅবস্থা: " + (data.is_approved ? "সক্রিয়" : "নিষ্ক্রিয়") +
         "\nUser ID: " + data.id
       );
+
       return;
     }
 
@@ -1419,8 +2001,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (oldChatBtn) {
       const conversationId = oldChatBtn.dataset.openReportedChat;
+
       await openConversation(conversationId);
+
       $("chat").scrollIntoView({behavior:"smooth"});
+
       return;
     }
 
@@ -1429,7 +2014,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const {error} = await db.from("profiles")
         .update({is_approved:false})
-        .eq("id",disableBtn.dataset.disableUser);
+        .eq("id", disableBtn.dataset.disableUser);
 
       if (error) {
         toast("প্রোফাইল নিষ্ক্রিয় হয়নি: " + error.message);
@@ -1440,22 +2025,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  $("refreshReportsBtn").addEventListener("click",() => {
+  $("refreshReportsBtn").addEventListener("click", () => {
     if (isAdmin) loadAdminReports();
   });
 
   // AUTH STATE
 
-  db.auth.onAuthStateChange((event,session) => {
+  db.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
       $("authModal").classList.remove("hidden");
       $("authForm").classList.add("hidden");
       $("resetPasswordForm").classList.remove("hidden");
-      $("resetPasswordMessage").textContent = "আপনার নতুন পাসওয়ার্ড লিখুন।";
+      $("resetPasswordMessage").textContent =
+        "আপনার নতুন পাসওয়ার্ড লিখুন।";
     }
 
     if (event === "SIGNED_IN" && session?.user) {
-      setTimeout(() => loadSession().catch(console.error),0);
+      setTimeout(() => loadSession().catch(console.error), 0);
+    }
+
+    if (event === "SIGNED_OUT") {
+      currentUser = null;
+      isAdmin = false;
+      currentProfile = null;
+
+      $("adminPanel").classList.add("hidden");
+      $("myReportsSection").classList.add("hidden");
     }
   });
 
