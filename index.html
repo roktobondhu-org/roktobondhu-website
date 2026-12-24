@@ -406,6 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const $ = id => document.getElementById(id);
 
   let currentUser = null;
+  let isAdmin = false;
   let currentProfile = null;
   let activeConversation = null;
   let locationData = [];
@@ -742,12 +743,22 @@ document.addEventListener("DOMContentLoaded", () => {
     currentUser = data.session?.user || null;
 
     if (!currentUser) {
+      isAdmin = false;
+$("adminPanel").classList.add("hidden");
       setStatus("অতিথি");
       $("openAuthBtn").classList.remove("hidden");
       $("logoutBtn").classList.add("hidden");
       return;
     }
+const { data: adminCheck, error: adminError } =
+  await db.rpc("is_roktobondhu_admin");
 
+isAdmin = !adminError && adminCheck === true;
+
+$("adminPanel").classList.toggle("hidden", !isAdmin);
+    if (isAdmin) {
+  await loadAdminReports();
+}
     $("openAuthBtn").classList.add("hidden");
     $("logoutBtn").classList.remove("hidden");
     setStatus(currentUser.email || "লগইন করা হয়েছে");
@@ -758,7 +769,115 @@ document.addEventListener("DOMContentLoaded", () => {
     await loadConversations();
   }
 
+// LOAD ADMIN REPORTS
 
+async function loadAdminReports() {
+  if (!isAdmin) return;
+
+  const box = $("adminReportList");
+  box.innerHTML = "<p>রিপোর্ট লোড হচ্ছে...</p>";
+
+  const { data: reports, error } = await db
+    .from("reports")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "রিপোর্ট লোড হয়নি: " + error.message;
+    return;
+  }
+
+  if (!reports || reports.length === 0) {
+    box.innerHTML = "<p>এখনো কোনো অভিযোগ জমা হয়নি।</p>";
+    return;
+  }
+
+  const userIds = [...new Set(
+    reports.flatMap(r => [r.reporter_id, r.reported_user_id])
+  )];
+
+  const { data: people } = await db
+    .from("profiles")
+    .select("id,full_name,blood_group,district,upazila")
+    .in("id", userIds);
+
+  const profiles = Object.fromEntries(
+    (people || []).map(p => [p.id, p])
+  );
+
+  box.innerHTML = reports.map(r => {
+    const reporter = profiles[r.reporter_id];
+    const reported = profiles[r.reported_user_id];
+
+    return `
+      <article class="result-card">
+        <h3>অভিযোগ</h3>
+        <p><strong>অভিযোগকারী:</strong> ${safe(reporter?.full_name || r.reporter_id)}</p>
+        <p><strong>অভিযুক্ত:</strong> ${safe(reported?.full_name || r.reported_user_id)}</p>
+        <p><strong>রক্তের গ্রুপ:</strong> ${safe(reported?.blood_group || "তথ্য নেই")}</p>
+        <p><strong>এলাকা:</strong> ${safe(reported?.district || "")}, ${safe(reported?.upazila || "")}</p>
+        <p><strong>কারণ:</strong> ${safe(r.reason)}</p>
+        <p><strong>বিস্তারিত:</strong> ${safe(r.details || "বিস্তারিত দেওয়া হয়নি")}</p>
+        <p><strong>তারিখ:</strong> ${new Date(r.created_at).toLocaleString("bn-BD")}</p>
+        <p><strong>অবস্থা:</strong> ${safe(r.status)}</p>
+
+        <button class="small-btn" data-report-status="${safe(r.id)}" data-status="reviewed">পর্যালোচনা</button>
+        <button class="small-btn" data-report-status="${safe(r.id)}" data-status="resolved">সমাধান</button>
+        <button class="small-btn" data-report-status="${safe(r.id)}" data-status="dismissed">বাতিল</button>
+        <button class="small-btn" data-disable-user="${safe(r.reported_user_id)}">ডোনার নিষ্ক্রিয় করুন</button>
+      </article>
+    `;
+  }).join("");
+}
+  // ADMIN REPORT ACTIONS
+
+$("adminReportList").addEventListener("click", async e => {
+  if (!isAdmin) return;
+
+  const statusBtn = e.target.closest("[data-report-status]");
+  const disableBtn = e.target.closest("[data-disable-user]");
+
+  if (statusBtn) {
+    const reportId = statusBtn.dataset.reportStatus;
+    const newStatus = statusBtn.dataset.status;
+
+    const { error } = await db
+      .from("reports")
+      .update({ status: newStatus })
+      .eq("id", reportId);
+
+    if (error) {
+      toast("অবস্থা পরিবর্তন হয়নি: " + error.message);
+    } else {
+      toast("রিপোর্টের অবস্থা আপডেট হয়েছে।");
+      await loadAdminReports();
+    }
+  }
+
+  if (disableBtn) {
+    const confirmed = confirm(
+      "এই ডোনারের প্রোফাইল নিষ্ক্রিয় করতে চান?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await db
+      .from("profiles")
+      .update({ is_approved: false })
+      .eq("id", disableBtn.dataset.disableUser);
+
+    if (error) {
+      toast("প্রোফাইল নিষ্ক্রিয় হয়নি: " + error.message);
+    } else {
+      toast("ডোনার প্রোফাইল নিষ্ক্রিয় করা হয়েছে।");
+      await loadAdminReports();
+    }
+  }
+});
+
+$("refreshReportsBtn").addEventListener("click", () => {
+  if (isAdmin) loadAdminReports();
+});
   // LOAD OWN PROFILE
 
   async function loadOwnProfile() {
@@ -928,13 +1047,54 @@ document.addEventListener("DOMContentLoaded", () => {
           <button class="small-btn" data-chat-user="${safe(d.id)}">
             মেসেজ করুন
           </button>
+          <button class="small-btn" data-report-user="${safe(d.id)}">
+  🚩 রিপোর্ট করুন
+</button>
         </article>
       `).join("");
 
       box.querySelectorAll("[data-chat-user]").forEach(btn => {
         btn.addEventListener("click", () => startChat(btn.dataset.chatUser));
       });
+box.querySelectorAll("[data-report-user]").forEach(btn => {
+  btn.addEventListener("click", async () => {
 
+    if (!currentUser) {
+      openAuth();
+      toast("রিপোর্ট করতে আগে লগইন করুন।");
+      return;
+    }
+
+    const reportedUserId = btn.dataset.reportUser;
+
+    if (reportedUserId === currentUser.id) {
+      toast("নিজেকে রিপোর্ট করা যাবে না।");
+      return;
+    }
+
+    const reason = prompt(
+      "রিপোর্টের কারণ লিখুন:\nভুয়া তথ্য / ভুল ফোন নম্বর / প্রতারণা / হয়রানি / অন্যান্য"
+    );
+
+    if (!reason || !reason.trim()) return;
+
+    const details = prompt("অভিযোগের বিস্তারিত লিখুন (ঐচ্ছিক):");
+
+    const { error } = await db.from("reports").insert({
+      reporter_id: currentUser.id,
+      reported_user_id: reportedUserId,
+      reason: reason.trim(),
+      details: details?.trim() || null,
+      status: "pending"
+    });
+
+    if (error) {
+      toast("রিপোর্ট জমা হয়নি: " + error.message);
+    } else {
+      toast("আপনার রিপোর্ট সফলভাবে জমা হয়েছে। ধন্যবাদ।");
+    }
+  });
+});
     } catch (error) {
       box.innerHTML = `<p class="error-text">${safe(error.message)}</p>`;
     }
@@ -994,6 +1154,8 @@ document.addEventListener("DOMContentLoaded", () => {
     currentUser = null;
     currentProfile = null;
     activeConversation = null;
+    isAdmin = false;
+$("adminPanel").classList.add("hidden");
 
     $("openAuthBtn").classList.remove("hidden");
     $("logoutBtn").classList.add("hidden");
