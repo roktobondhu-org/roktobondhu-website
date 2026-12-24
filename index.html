@@ -1282,6 +1282,12 @@ $("adminPanel").classList.add("hidden");
     }
 
     const status = $("requestStatus");
+    const { data: { session } } = await db.auth.getSession();
+
+if (!session) {
+  status.textContent = "আপনার লগইন সেশন পাওয়া যাচ্ছে না। আবার লগইন করুন।";
+  return;
+}
     status.textContent = "অনুরোধ জমা হচ্ছে...";
 
     try {
