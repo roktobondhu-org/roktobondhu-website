@@ -25,6 +25,8 @@
 </header>
 
 <main>
+
+  <!-- HERO SECTION -->
   <section class="hero" id="home">
     <div class="hero-content">
       <span class="eyebrow">❤️ মানবতার বন্ধনে একসাথে</span>
@@ -36,6 +38,7 @@
       </div>
       <div class="hero-note">একটি ছোট উদ্যোগ, একটি বড় পরিবর্তনের আশায়।</div>
     </div>
+
     <div class="hero-art">
       <div class="art-circle">
         <div class="drop">♥</div>
@@ -45,20 +48,78 @@
     </div>
   </section>
 
+  <!-- DONOR SEARCH SECTION -->
   <section class="search-section" id="search">
     <div class="section-heading">
       <span class="eyebrow">FIND A DONOR</span>
       <h2>প্রয়োজনীয় রক্তদাতা খুঁজুন</h2>
-      <p>আপনার প্রয়োজন অনুযায়ী রক্তদাতা খুঁজে নেওয়ার ব্যবস্থা আসছে।</p>
+      <p>রক্তের গ্রুপ ও অবস্থান নির্বাচন করে রক্তদাতা খুঁজুন।</p>
     </div>
+
     <div class="search-box">
       <div class="search-icon">🩸</div>
-      <h3>আপনার রক্তদাতা খোঁজা শুরু করুন</h3>
-      <p>রক্তের গ্রুপ, জেলা ও উপজেলা অনুযায়ী Donor Search সুবিধা শিগগিরই যুক্ত হবে।</p>
-      <a href="#register" class="primary-btn">রক্তদাতা হিসেবে যোগ দিন</a>
+      <h3>রক্তদাতা অনুসন্ধান</h3>
+      <p>আপনার প্রয়োজনীয় তথ্য নির্বাচন করুন।</p>
+
+      <form class="donor-search-form" onsubmit="return false;">
+
+        <div class="form-group">
+          <label for="blood-group">রক্তের গ্রুপ</label>
+          <select id="blood-group" name="blood_group">
+            <option value="">রক্তের গ্রুপ নির্বাচন করুন</option>
+            <option value="A+">A+</option>
+            <option value="A-">A−</option>
+            <option value="B+">B+</option>
+            <option value="B-">B−</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB−</option>
+            <option value="O+">O+</option>
+            <option value="O-">O−</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="division">বিভাগ</label>
+          <select id="division" name="division">
+            <option value="">বিভাগ নির্বাচন করুন</option>
+            <option value="Barishal">বরিশাল</option>
+            <option value="Chattogram">চট্টগ্রাম</option>
+            <option value="Dhaka">ঢাকা</option>
+            <option value="Khulna">খুলনা</option>
+            <option value="Mymensingh">ময়মনসিংহ</option>
+            <option value="Rajshahi">রাজশাহী</option>
+            <option value="Rangpur">রংপুর</option>
+            <option value="Sylhet">সিলেট</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="district">জেলা</label>
+          <select id="district" name="district">
+            <option value="">জেলা নির্বাচন করুন</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="upazila">উপজেলা</label>
+          <select id="upazila" name="upazila">
+            <option value="">উপজেলা নির্বাচন করুন</option>
+          </select>
+        </div>
+
+        <button type="button" class="primary-btn" disabled>
+          রক্তদাতা খুঁজুন
+        </button>
+
+      </form>
+
+      <p class="form-note">
+        রক্তদাতা অনুসন্ধান সুবিধা চালু করতে ডেটাবেজ সংযুক্ত করা হবে।
+      </p>
     </div>
   </section>
 
+  <!-- BECOME A DONOR SECTION -->
   <section class="join-section" id="register">
     <div class="join-content">
       <span class="eyebrow">BECOME A HERO</span>
@@ -69,18 +130,33 @@
     <div class="join-heart">♥</div>
   </section>
 
+  <!-- ABOUT SECTION -->
   <section class="about-section" id="about">
     <div class="section-heading">
       <span class="eyebrow">ABOUT ROKTOBONDHU</span>
       <h2>রক্তের বন্ধনে, জীবনের সন্ধানে</h2>
       <p>বাংলাদেশের মানুষের জন্য রক্তদাতা খুঁজে পাওয়া সহজ, নিরাপদ ও মানবিক করাই আমাদের লক্ষ্য।</p>
     </div>
+
     <div class="values">
-      <div class="value-card"><span>❤️</span><h3>মানবতা</h3><p>মানুষের বিপদে মানুষের পাশে থাকা।</p></div>
-      <div class="value-card"><span>🤝</span><h3>সহযোগিতা</h3><p>রক্তদাতা ও রক্তপ্রার্থীর মধ্যে সংযোগ তৈরি।</p></div>
-      <div class="value-card"><span>🔒</span><h3>নিরাপত্তা</h3><p>ব্যবহারকারীর সম্মতি ও ব্যক্তিগত তথ্যের সুরক্ষা।</p></div>
+      <div class="value-card">
+        <span>❤️</span>
+        <h3>মানবতা</h3>
+        <p>মানুষের বিপদে মানুষের পাশে থাকা।</p>
+      </div>
+      <div class="value-card">
+        <span>🤝</span>
+        <h3>সহযোগিতা</h3>
+        <p>রক্তদাতা ও রক্তপ্রার্থীর মধ্যে সংযোগ তৈরি।</p>
+      </div>
+      <div class="value-card">
+        <span>🔒</span>
+        <h3>নিরাপত্তা</h3>
+        <p>ব্যবহারকারীর সম্মতি ও ব্যক্তিগত তথ্যের সুরক্ষা।</p>
+      </div>
     </div>
   </section>
+
 </main>
 
 <footer>
